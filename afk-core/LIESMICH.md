@@ -1,10 +1,18 @@
-# AFK Core – Version 0.12.0
+# AFK Core – Version 0.13.0
 
 Plugin für die Website des Abschnittsfeuerwehrkommandos Millstatt – Radenthein.
 Es legt die Datenstruktur an (Feuerwehren, Sicherheitstipps, Felder), steuert Aufmacher und
 Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz bei Fotos und
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
+
+## Neu in 0.13.0
+
+- **Mail-Eingang**: Berichte an oea@afk-millstatt-radenthein.at werden automatisch vorbereitet. Fotos und Anhänge kommen in den SharePoint „Öffentlichkeitsarbeit – Intern“ unter `Berichte/<Jahr>/<Einsätze|Übungen|Allgemein>/<JJJJ-MM-TT>_<Titel>`, auf der Website entsteht ein **Entwurf** mit Titelbild, Galerie, Kategorie, Feuerwehren, Verfasser, Funktion, Bildquelle und weiteren Kräften.
+- Der Text wird nur strukturiert, nicht umgeschrieben: Betreff → Titel (ohne AW:/WG:/„Bericht:“), Anrede, Begleitsätze („anbei der Bericht …“), Grußformel, Signatur und zitierter Verlauf fallen weg; Weiterleitungen werden erkannt. Zeilen wie „Text: …“, „Fotos: …“, „Weitere Kräfte: …“ landen in den Feldern. Steht der Bericht in einem Word-Dokument, werden Text und Bilder daraus genommen.
+- Im Editor rechts der Kasten **„Aus E-Mail übernommen“** mit Absender, Datum, Link zum SharePoint-Ordner und zur Mail, Originaltext und „Bitte prüfen“-Hinweisen (z. B. Titel zu allgemein, keine Feuerwehr erkannt, Bildquelle fehlt).
+- Benachrichtigung per Mail, sobald ein Entwurf fertig ist; die Mail wird in Outlook mit der Kategorie „Website-Entwurf“ markiert. Veröffentlicht wird nie automatisch.
+- Einstellungen → Mail-Eingang, Einrichtung unten unter „Mail-Eingang einrichten“.
 
 ## Neu in 0.12.0
 
@@ -209,4 +217,49 @@ Erst nach der Umstellung auf der echten Website einrichten und dann **FS Poster 
 6. Seiten-ID und Seiten-Token eintragen, „Verbindung prüfen“ – die Instagram-Konto-ID wird dabei automatisch eingetragen.
 
 Tokens werden in der Datenbank gespeichert und nirgends angezeigt. Widerrufen: Facebook → Einstellungen → Business-Integrationen bzw. im BotFather `/revoke`.
+
+## Mail-Eingang einrichten
+
+Die Website holt die Mails selbst über Microsoft Graph ab – mit einer eigenen App im
+Microsoft-365-Mandanten des AFK, die **nur** das Postfach oea@ und **nur** die
+SharePoint-Website „Öffentlichkeitsarbeit – Intern“ sieht.
+
+**1. App registrieren** (Entra Admin Center → App-Registrierungen → Neue Registrierung)
+
+- Name z. B. „AFK Website Mail-Eingang“, nur Konten in diesem Verzeichnis, keine Umleitungs-URI.
+- Notieren: Anwendungs-ID (Client) und Verzeichnis-ID (Mandant).
+- Zertifikate & Geheimnisse → neuer geheimer Clientschlüssel (24 Monate). Den **Wert** sofort kopieren. Ablaufdatum im Kalender eintragen – danach neuen Schlüssel anlegen und eintragen.
+
+**2. SharePoint-Recht (nur diese eine Website)**
+
+- API-Berechtigungen → Microsoft Graph → Anwendungsberechtigungen → `Sites.Selected` → Administratorzustimmung erteilen.
+- Schreibrecht für die Website vergeben, z. B. mit PnP PowerShell:
+  `Grant-PnPAzureADAppSitePermission -AppId <Client-ID> -DisplayName "AFK Website Mail-Eingang" -Site https://<mandant>.sharepoint.com/sites/<website> -Permissions Write`
+  (oder im Graph Explorer als Administrator: `POST /sites/{site-id}/permissions` mit `{"roles":["write"],"grantedToIdentities":[{"application":{"id":"<Client-ID>","displayName":"AFK Website Mail-Eingang"}}]}`).
+
+**3. Postfach-Recht (nur oea@)** – in Exchange Online PowerShell (RBAC für Anwendungen).
+`Mail.ReadWrite` dafür **nicht** in Entra erteilen, sonst gilt es für alle Postfächer.
+
+```
+Connect-ExchangeOnline
+New-ServicePrincipal -AppId <Client-ID> -ObjectId <Objekt-ID der Unternehmensanwendung> -DisplayName "AFK Website Mail-Eingang"
+New-ManagementScope -Name "AFK OEA-Postfach" -RecipientRestrictionFilter "PrimarySmtpAddress -eq 'oea@afk-millstatt-radenthein.at'"
+New-ManagementRoleAssignment -App <Client-ID> -Role "Application Mail.ReadWrite" -CustomResourceScope "AFK OEA-Postfach"
+Test-ServicePrincipalAuthorization -Identity <Client-ID> -Resource oea@afk-millstatt-radenthein.at
+```
+
+Die Objekt-ID steht unter Entra → Unternehmensanwendungen → AFK Website Mail-Eingang (nicht die der App-Registrierung). `Mail.ReadWrite` braucht es nur für die Outlook-Kategorie „Website-Entwurf“; mit `Application Mail.Read` funktioniert alles andere auch.
+
+**4. Auf der Website** (zuerst Staging /neu/)
+
+- Zugangsdaten am besten in wp-config.php:
+  `define( 'AFK_MAIL_TENANT', '…' ); define( 'AFK_MAIL_CLIENT_ID', '…' ); define( 'AFK_MAIL_SECRET', '…' );`
+  (alternativ in Einstellungen → Mail-Eingang).
+- Einstellungen → Mail-Eingang: SharePoint-Adresse der Website einfügen (Bibliothek „Dokumente“, Ordner „Berichte“ sind voreingestellt), Benachrichtigung, Autor der Entwürfe, „Mails ab“.
+- **Verbindung prüfen** – alle vier Zeilen müssen grün sein. Dann „Aktiv“ anhaken und speichern; mit **Jetzt abrufen** sofort testen.
+- WP-Cron läuft nur bei Seitenaufrufen. Auf Staging mit wenig Besuchern besser einen Server-Cron einrichten, z. B. alle 5 Minuten `wget -q -O - https://www.afk-millstatt-radenthein.at/neu/wp-cron.php?doing_wp_cron >/dev/null`.
+
+**Was als Bericht zählt:** jede neue Mail im Posteingang mit mindestens einem Foto (ab 40 KB – Signatur-Logos zählen nicht) oder einem Word-Dokument. Mails ohne solche Anhänge bleiben unberührt. Jede Mail wird nur einmal übernommen. Große Galerien werden in Etappen übernommen (ca. 40 Sekunden je Durchgang, danach läuft es im Hintergrund weiter); der Editor-Kasten zeigt den Fortschritt.
+
+**Erkennung anpassen:** Ordnernamen der Kategorien über den Filter `afk_mail_kat_ordner`. Feuerwehren werden über „FF/Feuerwehr/Freiwillige Feuerwehr <Ort>“, den Namen in den Alarmierungen und die Website-Adresse im Feuerwehr-Profil (Absender-Domain) erkannt.
 

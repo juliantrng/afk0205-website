@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       AFK Core
- * Description:       Datenstruktur und Bausteine für die Website des Abschnittsfeuerwehrkommandos Millstatt – Radenthein: Taxonomie „Feuerwehr“, ACF-Felder, Aufmacher, Hinweisband, Sicherheitstipps, Alarmierungen (KLFV), Datenschutz-Helfer.
- * Version:           0.12.0
+ * Description:       Datenstruktur und Bausteine für die Website des Abschnittsfeuerwehrkommandos Millstatt – Radenthein: Taxonomie „Feuerwehr“, ACF-Felder, Aufmacher, Hinweisband, Sicherheitstipps, Alarmierungen (KLFV), Datenschutz-Helfer, Mail-Eingang für Berichte.
+ * Version:           0.13.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            AFK Millstatt – Radenthein
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_CORE_VERSION', '0.12.0' );
+define( 'AFK_CORE_VERSION', '0.13.0' );
 define( 'AFK_CORE_FILE', __FILE__ );
 define( 'AFK_CORE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'AFK_CORE_URL', plugin_dir_url( __FILE__ ) );
@@ -33,6 +33,7 @@ require_once AFK_CORE_DIR . 'includes/abgleich.php';
 require_once AFK_CORE_DIR . 'includes/social.php';
 require_once AFK_CORE_DIR . 'includes/unwetter.php';
 require_once AFK_CORE_DIR . 'includes/statistik.php';
+require_once AFK_CORE_DIR . 'includes/mail-eingang.php';
 require_once AFK_CORE_DIR . 'includes/github-updater.php';
 
 new AFK_GitHub_Updater(
@@ -63,6 +64,7 @@ register_activation_hook( __FILE__, 'afk_core_activate' );
 function afk_core_deactivate() {
 	wp_clear_scheduled_hook( 'afk_alarm_abruf' );
 	wp_clear_scheduled_hook( 'afk_unwetter_abruf' );
+	wp_clear_scheduled_hook( 'afk_mail_abruf' );
 	flush_rewrite_rules();
 }
 register_deactivation_hook( __FILE__, 'afk_core_deactivate' );
