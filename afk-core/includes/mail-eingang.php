@@ -20,6 +20,7 @@
 defined( 'ABSPATH' ) || exit;
 
 require_once __DIR__ . '/mail-parser.php';
+require_once __DIR__ . '/mail-links.php';
 
 define( 'AFK_MAIL_OPTION', 'afk_mail' );
 define( 'AFK_MAIL_JOBS', 'afk_mail_jobs' );
@@ -780,10 +781,12 @@ function afk_mail_pruefen( $m ) {
 			$word = (string) $a['id'];
 		}
 	}
-	if ( ! $bilder && ! $word ) {
-		afk_mail_merken( $mid, 'kein Bericht (keine Fotos)' );
-		return false;
+	// HTML-Inhalt: eingebettete Bilder (Web-Adressen, data:) und Foto-Links.
+	$html_msg = afk_mail_graph( 'GET', $basis . '?$select=body' );
+	if ( is_wp_error( $html_msg ) ) {
+		return $html_msg;
 	}
+	$html = (string) ( $html_msg['body']['content'] ?? '' );
 
 	$msg = afk_mail_graph(
 		'GET',
@@ -795,6 +798,64 @@ function afk_mail_pruefen( $m ) {
 	}
 	$text      = (string) ( $msg['body']['content'] ?? '' );
 	$empfangen = strtotime( (string) $msg['receivedDateTime'] );
+
+	$fund   = afk_mail_html_auswerten( $html, $text );
+	$links  = array();
+	foreach ( $fund['links'] as $l ) {
+		$links[] = array(
+			'url'    => $l['url'],
+			'dienst' => $l['dienst'],
+			'name'   => afk_mail_link_name( $l['url'], $l['dienst'] ),
+			'status' => in_array( $l['dienst'], array( 'hinweis', 'gdrive_ordner' ), true ) ? 'hinweis' : 'offen',
+		);
+	}
+	if ( ! $bilder && ! $word && ! $links && ! $fund['webbilder'] && ! $fund['daten'] ) {
+		afk_mail_merken( $mid, 'kein Bericht (keine Fotos)' );
+		return false;
+	}
+	foreach ( $fund['daten'] as $k => $d ) {
+		$tmp_d = afk_mail_tmp( $mid );
+		$ext   = 'image/png' === $d[0] ? 'png' : ( 'image/webp' === $d[0] ? 'webp' : ( 'image/heic' === $d[0] ? 'heic' : 'jpg' ) );
+		$pfad  = $tmp_d . '/eingebettet-' . ( $k + 1 ) . '.' . $ext;
+		file_put_contents( $pfad, $d[1] ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		$liste[] = array(
+			'aid'    => '',
+			'pfad'   => $pfad,
+			'name'   => 'Foto-' . ( $k + 1 ) . '.' . $ext,
+			'art'    => 'bild',
+			'size'   => strlen( $d[1] ),
+			'status' => 'offen',
+			'wp_id'  => 0,
+			'v'      => 0,
+		);
+	}
+	foreach ( $fund['webbilder'] as $k => $u ) {
+		$liste[] = array(
+			'aid'    => '',
+			'url'    => $u,
+			'name'   => wp_basename( (string) wp_parse_url( $u, PHP_URL_PATH ) ),
+			'art'    => 'webbild',
+			'size'   => 0,
+			'status' => 'offen',
+			'wp_id'  => 0,
+			'v'      => 0,
+		);
+	}
+	foreach ( $links as $l ) {
+		if ( 'offen' === $l['status'] ) {
+			$liste[] = array(
+				'aid'    => '',
+				'url'    => $l['url'],
+				'dienst' => $l['dienst'],
+				'name'   => $l['name'],
+				'art'    => 'link',
+				'size'   => 0,
+				'status' => 'offen',
+				'wp_id'  => 0,
+				'v'      => 0,
+			);
+		}
+	}
 	$wehren    = afk_mail_wehren();
 
 	$p = afk_mp_parse(
@@ -870,10 +931,10 @@ function afk_mail_pruefen( $m ) {
 	if ( ! array_filter(
 		$liste,
 		function ( $a ) {
-			return 'bild' === $a['art'];
+			return in_array( $a['art'], array( 'bild', 'webbild', 'link' ), true );
 		}
 	) ) {
-		$hinweise[] = 'Keine Fotos – Titelbild fehlt.';
+		$hinweise[] = $links ? 'Fotos nur über Link – bitte herunterladen, in den SharePoint-Ordner legen und im Kasten „Fotos aus SharePoint übernehmen“ klicken.' : 'Keine Fotos – Titelbild fehlt.';
 	}
 	$p['hinweise'] = array_merge( $p['hinweise'], $hinweise );
 
@@ -943,6 +1004,7 @@ function afk_mail_pruefen( $m ) {
 	update_post_meta( $post_id, '_afk_mail_hinweise', $p['hinweise'] );
 	update_post_meta( $post_id, '_afk_mail_original', wp_slash( $text ) );
 	update_post_meta( $post_id, '_afk_mail_status', 'laeuft' );
+	update_post_meta( $post_id, '_afk_mail_links', $links );
 	if ( ! empty( $msg['webLink'] ) ) {
 		update_post_meta( $post_id, '_afk_mail_link', esc_url_raw( $msg['webLink'] ) );
 	}
@@ -1011,9 +1073,32 @@ function afk_mail_galerie( $ids ) {
 			. '<figure class="wp-block-image size-large"><a href="' . esc_url( $voll ) . '"><img src="' . esc_url( $gross ) . '" alt="" class="wp-image-' . (int) $id . '"/></a></figure>' . "\n"
 			. "<!-- /wp:image -->\n";
 	}
-	return '<!-- wp:gallery {"linkTo":"media","sizeSlug":"large"} -->' . "\n"
-		. '<figure class="wp-block-gallery has-nested-images columns-default is-cropped">' . "\n" . $innen . '</figure>' . "\n"
+	return '<!-- wp:gallery {"linkTo":"media","sizeSlug":"large","className":"afk-mail-galerie"} -->' . "\n"
+		. '<figure class="wp-block-gallery has-nested-images columns-default is-cropped afk-mail-galerie">' . "\n" . $innen . '</figure>' . "\n"
 		. '<!-- /wp:gallery -->';
+}
+
+/**
+ * Galerie aus dem Mail-Eingang in den Inhalt setzen (bestehende ersetzen, sonst anhängen).
+ *
+ * @param string $inhalt Inhalt.
+ * @param int[]  $ids    Bilder.
+ * @return string
+ */
+function afk_mail_galerie_einsetzen( $inhalt, $ids ) {
+	$muster = '/<!-- wp:gallery \{[^}]*"className":"afk-mail-galerie"[^}]*\} -->.*?<!-- \/wp:gallery -->/s';
+	$neu    = afk_mail_galerie( $ids );
+	if ( preg_match( $muster, $inhalt ) ) {
+		return trim( preg_replace_callback(
+			$muster,
+			function () use ( $neu ) {
+				return $neu;
+			},
+			$inhalt,
+			1
+		) );
+	}
+	return '' === $neu ? $inhalt : trim( $inhalt . "\n\n" . $neu );
 }
 
 /* =====================================================================
@@ -1055,9 +1140,70 @@ function afk_mail_job_schritt( $job, $frist ) {
 		}
 		$job['anh'][ $i ]['v'] = ++$a['v'];
 
+		// Link: Fotos herunterladen, als einzelne Einträge anhängen.
+		if ( 'link' === $a['art'] ) {
+			$r = afk_mail_link_holen( $a, $tmp );
+			if ( is_wp_error( $r ) ) {
+				if ( $a['v'] >= 2 ) {
+					$job['anh'][ $i ]['status'] = 'fehler';
+					$job['anh'][ $i ]['fehler'] = $r->get_error_message();
+				}
+			} else {
+				foreach ( $r as $pfad ) {
+					$job['anh'][] = array(
+						'aid'    => '',
+						'pfad'   => $pfad,
+						'name'   => preg_replace( '/^\d+-/', '', wp_basename( $pfad ) ),
+						'art'    => 'bild',
+						'size'   => (int) filesize( $pfad ),
+						'status' => 'offen',
+						'wp_id'  => 0,
+						'v'      => 0,
+						'von'    => $a['url'],
+					);
+				}
+				$job['anh'][ $i ]['status'] = 'ok';
+				$job['anh'][ $i ]['anzahl'] = count( $r );
+			}
+			afk_mail_job_speichern( $mid, $job );
+			// Neu angehängte Einträge im nächsten Schritt.
+			return afk_mail_job_schritt( $job, $frist );
+		}
+
 		// 1. Datei holen.
 		if ( ! empty( $a['pfad'] ) ) {
 			$datei = $a['pfad'];
+		} elseif ( 'webbild' === $a['art'] ) {
+			$datei = $tmp . '/' . $i . '-web';
+			$r     = afk_mail_herunterladen( $a['url'], $datei, array( 'timeout' => 60, 'limit_response_size' => 60 * 1024 * 1024 ) );
+			$typ   = is_wp_error( $r ) ? '' : afk_mail_dateityp( $datei );
+			if ( ! in_array( $typ, array( 'jpg', 'png', 'webp', 'heic' ), true ) || filesize( $datei ) < AFK_MAIL_MIN_BILD ) {
+				wp_delete_file( $datei );
+				$job['anh'][ $i ]['status'] = 'klein';
+				afk_mail_job_speichern( $mid, $job );
+				continue;
+			}
+			$name = sanitize_file_name( $a['name'] );
+			if ( ! preg_match( '/\.(jpe?g|png|webp|heic)$/i', $name ) ) {
+				$name = 'foto-' . $i . '.' . $typ;
+			}
+			$job['anh'][ $i ]['name'] = $name;
+			$a['name']                = $name;
+			$a['art']                 = 'bild';
+			$job['anh'][ $i ]['art']  = 'bild';
+		} elseif ( ! empty( $a['sp_id'] ) ) {
+			$ziel  = afk_mail_sp_ziel();
+			$datei = $tmp . '/' . $i . '-' . sanitize_file_name( $a['name'] );
+			$r     = is_wp_error( $ziel ) ? $ziel : afk_mail_graph( 'GET', '/drives/' . rawurlencode( $ziel['drive_id'] ) . '/items/' . rawurlencode( $a['sp_id'] ) . '/content', array( 'datei' => $datei, 'timeout' => 180 ) );
+			if ( is_wp_error( $r ) ) {
+				wp_delete_file( $datei );
+				if ( $a['v'] >= 3 ) {
+					$job['anh'][ $i ]['status'] = 'fehler';
+					$job['anh'][ $i ]['fehler'] = $r->get_error_message();
+				}
+				afk_mail_job_speichern( $mid, $job );
+				continue;
+			}
 		} else {
 			$datei = $tmp . '/' . $i . '-' . sanitize_file_name( $a['name'] );
 			$r     = afk_mail_graph( 'GET', $basis . '/attachments/' . rawurlencode( $a['aid'] ) . '/$value', array( 'datei' => $datei, 'timeout' => 120 ) );
@@ -1072,8 +1218,19 @@ function afk_mail_job_schritt( $job, $frist ) {
 			}
 		}
 
-		// 2. In den SharePoint.
-		$sp = afk_mail_sp_hochladen( $datei, $job['ordner'], afk_mail_sp_name( $a['name'], 120 ) );
+		// Logos, Icons, Banner: keine Fotos.
+		if ( 'bild' === $a['art'] && ! afk_mail_ist_foto( $datei ) ) {
+			wp_delete_file( $datei );
+			$job['anh'][ $i ]['status'] = 'klein';
+			afk_mail_job_speichern( $mid, $job );
+			continue;
+		}
+
+		// 2. In den SharePoint (Fotos, die schon von dort kommen, nicht nochmals).
+		$sp = ! empty( $a['sp_id'] ) ? array( 'id' => $a['sp_id'] ) : afk_mail_sp_hochladen( $datei, $job['ordner'], afk_mail_sp_name( $a['name'], 120 ) );
+		if ( ! is_wp_error( $sp ) && ! empty( $sp['id'] ) ) {
+			$job['anh'][ $i ]['sp_item'] = (string) $sp['id'];
+		}
 		if ( is_wp_error( $sp ) ) {
 			if ( $a['v'] < 3 ) {
 				afk_mail_job_speichern( $mid, $job );
@@ -1136,10 +1293,19 @@ function afk_mail_job_abschluss( $job ) {
 	$post_id  = (int) $job['post_id'];
 	$hinweise = (array) get_post_meta( $post_id, '_afk_mail_hinweise', true );
 
-	$ids = array();
+	$sp_job = 0 === strpos( (string) $job['mid'], 'sp-' );
+	$neu    = array();
+	$sp_ids = (array) get_post_meta( $post_id, '_afk_mail_sp_ids', true );
 	foreach ( $job['anh'] as $a ) {
+		if ( ! empty( $a['sp_item'] ) ) {
+			$sp_ids[] = (string) $a['sp_item'];
+		}
 		if ( 'bild' === $a['art'] && ! empty( $a['wp_id'] ) ) {
-			$ids[] = (int) $a['wp_id'];
+			$neu[] = (int) $a['wp_id'];
+		}
+		if ( 'link' === $a['art'] && 'fehler' === $a['status'] ) {
+			$hinweise[] = 'Fotos unter dem ' . $a['name'] . '-Link konnten nicht geladen werden (' . ( $a['fehler'] ?? '' ) . ') – bitte herunterladen, in den SharePoint-Ordner legen und „Fotos aus SharePoint übernehmen“ klicken.';
+			continue;
 		}
 		if ( 'nur_sp' === $a['status'] ) {
 			$hinweise[] = 'Foto „' . $a['name'] . '“ nur im SharePoint (Website: ' . ( $a['fehler'] ?? 'Format nicht unterstützt' ) . ').';
@@ -1154,9 +1320,32 @@ function afk_mail_job_abschluss( $job ) {
 		}
 	}
 
-	// Titelbild: erstes Querformat, sonst das erste Foto. Es kommt nicht nochmals in die Galerie.
-	$titel = 0;
-	foreach ( $ids as $id ) {
+	update_post_meta( $post_id, '_afk_mail_sp_ids', array_values( array_unique( array_filter( $sp_ids ) ) ) );
+	foreach ( $sp_job ? array() : (array) get_post_meta( $post_id, '_afk_mail_links', true ) as $l ) {
+		if ( isset( $l['status'] ) && 'hinweis' === $l['status'] ) {
+			$hinweise[] = 'Fotos über ' . $l['name'] . ' – automatisch nicht möglich: herunterladen, in den SharePoint-Ordner legen und „Fotos aus SharePoint übernehmen“ klicken.';
+		}
+	}
+	$vorher = array_values( array_filter( array_map( 'intval', (array) get_post_meta( $post_id, '_afk_mail_bilder', true ) ), 'wp_attachment_is_image' ) );
+	$ids    = array_values( array_unique( array_merge( $vorher, $neu ) ) );
+	update_post_meta( $post_id, '_afk_mail_bilder', $ids );
+	if ( $ids ) {
+		$hinweise = array_values(
+			array_filter(
+				$hinweise,
+				function ( $h ) use ( $sp_job, $neu ) {
+					if ( $sp_job && $neu && ( 0 === strpos( $h, 'Fotos über ' ) || 0 === strpos( $h, 'Fotos unter dem ' ) ) ) {
+						return false;
+					}
+					return 0 !== strpos( $h, 'Fotos nur über Link' ) && 0 !== strpos( $h, 'Keine Fotos' );
+				}
+			)
+		);
+	}
+
+	// Titelbild: vorhandenes behalten, sonst erstes Querformat, sonst das erste Foto. Es kommt nicht nochmals in die Galerie.
+	$titel = (int) get_post_thumbnail_id( $post_id );
+	foreach ( $titel ? array() : $ids as $id ) {
 		$m = wp_get_attachment_metadata( $id );
 		if ( ! empty( $m['width'] ) && ! empty( $m['height'] ) && $m['width'] > $m['height'] ) {
 			$titel = $id;
@@ -1182,10 +1371,7 @@ function afk_mail_job_abschluss( $job ) {
 	}
 
 	$post   = get_post( $post_id );
-	$inhalt = $post->post_content;
-	if ( $galerie ) {
-		$inhalt = trim( $inhalt . "\n\n" . afk_mail_galerie( $galerie ) );
-	}
+	$inhalt = afk_mail_galerie_einsetzen( $post->post_content, $galerie );
 	remove_action( 'publish_post', '_publish_post_hook', 5 );
 	wp_update_post(
 		wp_slash(
@@ -1197,11 +1383,28 @@ function afk_mail_job_abschluss( $job ) {
 	);
 	add_action( 'publish_post', '_publish_post_hook', 5, 1 );
 
+	if ( '' !== (string) get_post_meta( $post_id, 'afk_bildquelle', true ) ) {
+		$hinweise = array_diff( $hinweise, array( 'Bildquelle fehlt.' ) );
+	}
 	$hinweise = array_values( array_unique( array_filter( $hinweise ) ) );
 	update_post_meta( $post_id, '_afk_mail_hinweise', $hinweise );
 	update_post_meta( $post_id, '_afk_mail_status', 'fertig' );
 	if ( ! empty( $job['ordner_url'] ) ) {
 		update_post_meta( $post_id, '_afk_mail_ordner_url', esc_url_raw( $job['ordner_url'] ) );
+	}
+
+	if ( $sp_job ) {
+		afk_mail_log(
+			count( $neu ) . ' ' . ( 1 === count( $neu ) ? 'Foto' : 'Fotos' ) . ' aus dem SharePoint übernommen.',
+			array(
+				'betreff' => get_the_title( $post_id ),
+				'post_id' => $post_id,
+			),
+			'ok'
+		);
+		afk_mail_tmp_weg( $job['mid'] );
+		afk_mail_job_speichern( $job['mid'], null );
+		return;
 	}
 
 	// In Outlook markieren (braucht Mail.ReadWrite; ohne das Recht bleibt es bei der Liste „geprüft“).
@@ -1215,7 +1418,12 @@ function afk_mail_job_abschluss( $job ) {
 
 	afk_mail_benachrichtigen( $post_id, $job, count( $ids ), $hinweise );
 	afk_mail_log(
-		'Entwurf angelegt (' . count( $ids ) . ' ' . ( 1 === count( $ids ) ? 'Foto' : 'Fotos' ) . ').',
+		'Entwurf angelegt (' . count( $ids ) . ' ' . ( 1 === count( $ids ) ? 'Foto' : 'Fotos' ) . ').' . ( array_filter(
+			$job['anh'],
+			function ( $a ) {
+				return 'link' === $a['art'];
+			}
+		) ? ' Fotos über Link geladen.' : '' ),
 		array(
 			'betreff'    => $job['betreff'],
 			'von'        => $job['von'],
@@ -1447,8 +1655,12 @@ function afk_mail_metabox_html( $post ) {
 	$datum    = (string) get_post_meta( $post->ID, '_afk_mail_datum', true );
 	$original = (string) get_post_meta( $post->ID, '_afk_mail_original', true );
 
+	if ( isset( $_GET['afk_mail_sp'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+		echo '<p style="background:#edfaef;border-left:4px solid #00a32a;padding:6px 8px;margin-top:0">' . esc_html( sanitize_text_field( wp_unslash( $_GET['afk_mail_sp'] ) ) ) . '</p>'; // phpcs:ignore WordPress.Security.NonceVerification
+	}
 	if ( 'laeuft' === $status ) {
-		$job  = afk_mail_jobs()[ get_post_meta( $post->ID, '_afk_mail_id', true ) ] ?? null;
+		$jobs = afk_mail_jobs();
+		$job  = $jobs[ get_post_meta( $post->ID, '_afk_mail_id', true ) ] ?? ( $jobs[ 'sp-' . $post->ID ] ?? null );
 		$alle = $job ? count( $job['anh'] ) : 0;
 		$fert = $job ? count(
 			array_filter(
@@ -1477,6 +1689,18 @@ function afk_mail_metabox_html( $post ) {
 	if ( $link ) {
 		echo '<p><a href="' . esc_url( $link ) . '" target="_blank" rel="noopener">Mail in Outlook öffnen ↗</a></p>';
 	}
+	$links = (array) get_post_meta( $post->ID, '_afk_mail_links', true );
+	if ( $links ) {
+		echo '<p style="margin-bottom:4px"><strong>Foto-Links in der Mail:</strong></p><ul style="margin:0 0 8px 0">';
+		foreach ( $links as $l ) {
+			echo '<li><a href="' . esc_url( $l['url'] ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $l['name'] ) . ' ↗</a></li>';
+		}
+		echo '</ul>';
+	}
+	if ( $pfad && 'laeuft' !== $status ) {
+		$url = wp_nonce_url( admin_url( 'admin-post.php?action=afk_mail_sp&post=' . (int) $post->ID ), 'afk_mail_sp_' . $post->ID );
+		echo '<p><a class="button" href="' . esc_url( $url ) . '">Fotos aus SharePoint übernehmen</a><br><span class="description">Holt Fotos, die nachträglich in den SharePoint-Ordner gelegt wurden, in die Galerie. Vorher speichern.</span></p>';
+	}
 	if ( $hinweise ) {
 		echo '<p style="margin-bottom:4px"><strong>Bitte prüfen:</strong></p><ul style="list-style:disc;margin:0 0 8px 18px">';
 		foreach ( $hinweise as $h ) {
@@ -1503,6 +1727,79 @@ function afk_mail_zustand( $zustaende, $post ) {
 	return $zustaende;
 }
 add_filter( 'display_post_states', 'afk_mail_zustand', 10, 2 );
+
+/**
+ * Fotos aus dem SharePoint-Ordner eines Entwurfs nachladen (Knopf im Editor-Kasten).
+ */
+function afk_mail_sp_import() {
+	$post_id = isset( $_GET['post'] ) ? (int) $_GET['post'] : 0; // phpcs:ignore WordPress.Security.NonceVerification
+	check_admin_referer( 'afk_mail_sp_' . $post_id );
+	if ( ! $post_id || ! current_user_can( 'edit_post', $post_id ) ) {
+		wp_die( 'Keine Berechtigung.' );
+	}
+	$zurueck = function ( $text ) use ( $post_id ) {
+		wp_safe_redirect( add_query_arg( 'afk_mail_sp', rawurlencode( $text ), get_edit_post_link( $post_id, 'url' ) ) );
+		exit;
+	};
+	$ordner = (string) get_post_meta( $post_id, '_afk_mail_ordner', true );
+	$ziel   = afk_mail_sp_ziel();
+	if ( ! $ordner || is_wp_error( $ziel ) ) {
+		$zurueck( 'SharePoint nicht erreichbar: ' . ( is_wp_error( $ziel ) ? $ziel->get_error_message() : 'kein Ordner' ) );
+	}
+	$kinder = afk_mail_graph( 'GET', '/drives/' . rawurlencode( $ziel['drive_id'] ) . '/root:/' . afk_mail_pfad_kodieren( $ordner ) . ':/children?$select=id,name,file,size&$top=500' );
+	if ( is_wp_error( $kinder ) ) {
+		$zurueck( 'SharePoint-Ordner nicht lesbar: ' . $kinder->get_error_message() );
+	}
+	$bekannt = (array) get_post_meta( $post_id, '_afk_mail_sp_ids', true );
+	$anh     = array();
+	$liste   = (array) ( $kinder['value'] ?? array() );
+	usort(
+		$liste,
+		function ( $a, $b ) {
+			return strnatcasecmp( $a['name'], $b['name'] );
+		}
+	);
+	foreach ( $liste as $k ) {
+		if ( ! isset( $k['file'] ) || in_array( (string) $k['id'], $bekannt, true ) || ! preg_match( '/\.(jpe?g|png|heic|heif|webp)$/i', (string) $k['name'] ) ) {
+			continue;
+		}
+		$anh[] = array(
+			'aid'    => '',
+			'sp_id'  => (string) $k['id'],
+			'name'   => (string) $k['name'],
+			'art'    => 'bild',
+			'size'   => (int) ( $k['size'] ?? 0 ),
+			'status' => 'offen',
+			'wp_id'  => 0,
+			'v'      => 0,
+		);
+	}
+	if ( ! $anh ) {
+		$zurueck( 'Keine neuen Fotos im SharePoint-Ordner gefunden.' );
+	}
+	$mid = 'sp-' . $post_id;
+	afk_mail_job_speichern(
+		$mid,
+		array(
+			'mid'      => $mid,
+			'post_id'  => $post_id,
+			'betreff'  => get_the_title( $post_id ),
+			'von'      => '',
+			'ordner'   => $ordner,
+			'anh'      => $anh,
+			'exif'     => '',
+			'angelegt' => time(),
+		)
+	);
+	update_post_meta( $post_id, '_afk_mail_status', 'laeuft' );
+	afk_mail_job_schritt( afk_mail_jobs()[ $mid ], microtime( true ) + 20 );
+	if ( isset( afk_mail_jobs()[ $mid ] ) ) {
+		afk_mail_weiter_anstossen();
+		$zurueck( count( $anh ) . ' neue Fotos gefunden – werden übernommen, Galerie folgt.' );
+	}
+	$zurueck( count( $anh ) . ' Fotos übernommen, Galerie aktualisiert.' );
+}
+add_action( 'admin_post_afk_mail_sp', 'afk_mail_sp_import' );
 
 /* =====================================================================
  * Einstellungen → Mail-Eingang

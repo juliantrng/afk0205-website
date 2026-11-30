@@ -60,6 +60,11 @@ function afk_mp_titel_aus_betreff( $betreff ) {
 		$t   = preg_replace( $praefix, '', $t );
 	}
 	$t = trim( $t, " \t-–:|" );
+	// „Bericht Fahrzeugbergung …“, „Einsatzbericht vom Brand …“ → ohne „Bericht“.
+	$ohne = preg_replace( '/^(einsatz|übungs|uebungs|presse)?bericht(e)?\s+((vom|von|zum|zur|über|ueber|der|die|das)\s+)?/iu', '', $t );
+	if ( $ohne !== $t && preg_match( '/^\S+\s+\S+/u', $ohne ) ) {
+		$t = mb_strtoupper( mb_substr( $ohne, 0, 1, 'UTF-8' ), 'UTF-8' ) . mb_substr( $ohne, 1, null, 'UTF-8' );
+	}
 	return preg_replace( '/\s+/u', ' ', $t );
 }
 
@@ -236,6 +241,13 @@ function afk_mp_parse( array $mail ) {
 
 	$zeilen = explode( "\n", $text );
 
+	// Zeilen, die nur einen Link enthalten („Fotos: https://we.tl/…“) – die Links wertet der Mail-Eingang aus.
+	foreach ( $zeilen as $i => $z ) {
+		if ( preg_match( '#^\s*([^:]{0,50}[:\-–]\s*)?<?https?://\S+>?\s*$#u', $z ) ) {
+			$zeilen[ $i ] = '';
+		}
+	}
+
 	// Felder in eigenen Zeilen.
 	$felder = array(
 		'verfasser'  => '',
@@ -394,7 +406,7 @@ function afk_mp_parse( array $mail ) {
 	}
 
 	// Begleitsätze am Anfang/Ende („anbei der Bericht …“, „bitte um Veröffentlichung“).
-	$begleit = '/\b(anbei|im anhang|beiliegend|beigefügt|beigefuegt|hier (der|den|ein|einen|unser|unseren|mein|meinen) bericht|bitte um (veröffentlichung|veroeffentlichung)|zur veröffentlichung|zur veroeffentlichung|für die (homepage|website|hp)|fuer die (homepage|website|hp)|auf (der|die|eure) (homepage|website|hp)|online stellen|hochladen|danke (fürs|für das|im voraus|vorab)|vielen dank)\b|^hier (ist |sind )?(der|die|das|den|ein|einen|eine|unser|unseren|mein|meinen|noch|nun|jetzt)?\s*([\p{L}\-]+\s+){0,2}(text|bericht|fotos|bilder|version|beitrag)\b/iu';
+	$begleit = '/\b(anbei|im anhang|beiliegend|beigefügt|beigefuegt|hier (der|den|ein|einen|unser|unseren|mein|meinen) bericht|bitte um (veröffentlichung|veroeffentlichung)|zur veröffentlichung|zur veroeffentlichung|für die (homepage|website|hp)|fuer die (homepage|website|hp)|auf (der|die|eure) (homepage|website|hp)|online stellen|hochladen|danke (fürs|für das|im voraus|vorab)|vielen dank)\b|^hier (ist |sind )?(der|die|das|den|ein|einen|eine|unser|unseren|mein|meinen|noch|nun|jetzt)?\s*([\p{L}\-]+\s+){0,2}(text|bericht|fotos|bilder|version|beitrag)\b|\b(fotos|bilder|fotolink|bilderlink)\b.{0,60}\b(unter|link|wetransfer|dropbox|onedrive|google|icloud|https?:)/iu';
 	foreach ( array( 0, -1 ) as $pos ) {
 		if ( ! $absaetze ) {
 			break;
