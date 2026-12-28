@@ -6,6 +6,10 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.13.1
+
+- Shortcode `[afk_termine]` mit `titel="…"`: zeigt nur kommende Termine, deren Titel eines der Stichwörter enthält (mehrere mit Komma), z. B. für die Seite Feuerwehrjugend.
+
 ## Neu in 0.13.0
 
 - **Mail-Eingang**: Berichte an oea@afk-millstatt-radenthein.at werden automatisch vorbereitet. Fotos und Anhänge kommen in den SharePoint „Öffentlichkeitsarbeit – Intern“ unter `Berichte/<Jahr>/<Einsätze|Übungen|Allgemein>/<JJJJ-MM-TT>_<Titel>`, auf der Website entsteht ein **Entwurf** mit Titelbild, Galerie, Kategorie, Feuerwehren, Verfasser, Funktion, Bildquelle und weiteren Kräften.

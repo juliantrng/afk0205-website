@@ -600,14 +600,35 @@ function afk_mec_seite() {
 /* ---------- Shortcode für andere Themes ---------- */
 
 /**
- * [afk_termine anzahl="5" feuerwehr="ff-millstatt"]
+ * [afk_termine anzahl="5" feuerwehr="ff-millstatt" titel="Jugend,Leistungsabzeichen"]
  *
  * @param array $atts Attribute.
  * @return string
  */
 function afk_sc_termine( $atts ) {
-	$a   = shortcode_atts( array( 'anzahl' => 5, 'feuerwehr' => '' ), $atts );
-	$ids = afk_termine_naechste( (int) $a['anzahl'], $a['feuerwehr'] );
+	$a   = shortcode_atts( array( 'anzahl' => 5, 'feuerwehr' => '', 'titel' => '' ), $atts );
+	$wo  = array_filter( array_map( 'trim', explode( ',', (string) $a['titel'] ) ) );
+	$ids = afk_termine_naechste( $wo ? 100 : (int) $a['anzahl'], $a['feuerwehr'] );
+	if ( $wo ) {
+		// Nur Termine, deren Titel eines der Stichwörter enthält (z. B. titel="Jugend").
+		$ids = array_slice(
+			array_values(
+				array_filter(
+					$ids,
+					function ( $id ) use ( $wo ) {
+						foreach ( $wo as $w ) {
+							if ( false !== mb_stripos( get_the_title( $id ), $w ) ) {
+								return true;
+							}
+						}
+						return false;
+					}
+				)
+			),
+			0,
+			max( 1, (int) $a['anzahl'] )
+		);
+	}
 	if ( ! $ids ) {
 		return '<p class="afk-termine afk-termine--leer">Derzeit sind keine Termine eingetragen.</p>';
 	}
