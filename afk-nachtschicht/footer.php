@@ -23,6 +23,8 @@ $afk_tg   = get_theme_mod( 'afk_telegram', '' );
 				<ul class="footer-nav">
 					<li><a href="<?php echo esc_url( afk_ns_alle_berichte_url() ); ?>">Alle Berichte</a></li>
 					<li><a href="<?php echo esc_url( afk_ns_feuerwehren_url() ); ?>">Feuerwehren</a></li>
+					<?php $afk_fj = get_page_by_path( 'feuerwehrjugend' ); ?>
+					<?php if ( $afk_fj && 'publish' === $afk_fj->post_status ) : ?><li><a href="<?php echo esc_url( get_permalink( $afk_fj ) ); ?>">Feuerwehrjugend</a></li><?php endif; ?>
 					<?php $afk_al = afk_ns_seite_mit_vorlage( 'page-alarmierungen.php' ); ?>
 					<?php if ( $afk_al ) : ?><li><a href="<?php echo esc_url( $afk_al ); ?>">Alarmierungen</a></li><?php endif; ?>
 					<?php $afk_te = afk_ns_termine_url(); ?>

@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.3
+
+- Fußzeile: Link „Feuerwehrjugend“ unter „Abschnitt“, sobald die Seite /feuerwehrjugend/ veröffentlicht ist.
+
 ## Neu in 1.4.2
 
 - Kopfzeile am Handy (bis 420 px): Logo darf schrumpfen, Menüknopf hält wieder den Seitenrand ein; Menüknopf zeigt im offenen Zustand ein ×.
