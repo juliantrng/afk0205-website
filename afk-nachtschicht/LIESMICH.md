@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.4
+
+- Kästen (`.box`, z. B. Gruppenblock mit Klasse „box“) ohne zusätzlichen Abstand oben und unten.
+
 ## Neu in 1.4.3
 
 - Fußzeile: Link „Feuerwehrjugend“ unter „Abschnitt“, sobald die Seite /feuerwehrjugend/ veröffentlicht ist.
