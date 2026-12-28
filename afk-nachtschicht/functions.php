@@ -120,3 +120,43 @@ function afk_ns_body_class( $classes ) {
 	return $classes;
 }
 add_filter( 'body_class', 'afk_ns_body_class' );
+
+/**
+ * Feuerwehr-Profile ohne „Feuerwehr:“ vor dem Namen im Browser-Tab (The SEO Framework).
+ *
+ * @param bool  $use  Präfix verwenden.
+ * @param mixed $term Begriff.
+ * @return bool
+ */
+function afk_ns_tsf_praefix( $use, $term = null ) {
+	if ( $term instanceof WP_Term && 'feuerwehr' === $term->taxonomy ) {
+		return false;
+	}
+	if ( null === $term && is_tax( 'feuerwehr' ) ) {
+		return false;
+	}
+	return $use;
+}
+add_filter( 'the_seo_framework_use_archive_prefix', 'afk_ns_tsf_praefix', 10, 2 );
+
+/**
+ * Verlinkte Fotos ohne Alternativtext bekommen einen Namen für Screenreader,
+ * sonst lesen diese nur die Dateiadresse vor.
+ *
+ * @param string $html  Block-HTML.
+ * @param array  $block Block.
+ * @return string
+ */
+function afk_ns_bildlink_name( $html, $block ) {
+	if ( empty( $block['blockName'] ) || ! in_array( $block['blockName'], array( 'core/image', 'core/gallery' ), true ) || false === strpos( $html, '<a ' ) ) {
+		return $html;
+	}
+	return preg_replace_callback(
+		'#<a\b(?![^>]*\baria-label=)([^>]*)>(\s*<img\b[^>]*\balt=""[^>]*>\s*)</a>#i',
+		function ( $m ) {
+			return '<a' . $m[1] . ' aria-label="' . esc_attr__( 'Foto in voller Größe öffnen', 'afk-nachtschicht' ) . '">' . $m[2] . '</a>';
+		},
+		$html
+	);
+}
+add_filter( 'render_block', 'afk_ns_bildlink_name', 10, 2 );

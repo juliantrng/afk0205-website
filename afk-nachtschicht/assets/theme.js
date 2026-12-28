@@ -26,6 +26,15 @@
 		});
 	}
 
+	// Feuerwehr-Wechsler: aktive Wehr in den sichtbaren Bereich schieben (ohne die Seite zu scrollen)
+	var ffAktiv = document.querySelector('.ff-switch__inner .chip.is-active');
+	if (ffAktiv) {
+		var ffLeiste = ffAktiv.parentElement;
+		if (ffLeiste.scrollWidth > ffLeiste.clientWidth) {
+			ffLeiste.scrollLeft = Math.max(0, ffAktiv.offsetLeft - ffLeiste.offsetLeft - (ffLeiste.clientWidth - ffAktiv.offsetWidth) / 2);
+		}
+	}
+
 	// Filter: Auswahllisten schicken sofort ab, leere Werte fliegen aus der Adresse
 	document.querySelectorAll('select[data-autosubmit]').forEach(function (sel) {
 		sel.addEventListener('change', function () {

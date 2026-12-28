@@ -16,6 +16,15 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.2
+
+- Kopfzeile am Handy (bis 420 px): Logo darf schrumpfen, Menüknopf hält wieder den Seitenrand ein; Menüknopf zeigt im offenen Zustand ein ×.
+- Kacheln: Textkasten fast deckend, damit Plakate und Schrift im Bild nicht mehr durchscheinen.
+- Titelbilder sitzen etwas höher (Köpfe statt Bäuche).
+- Feuerwehr-Wechsler schiebt die aktive Wehr in den sichtbaren Bereich.
+- Kleinste Schrift (Gemeinde auf den Wehr-Karten, „Jetzt aktuell“) von 11 auf 12 px.
+- Barrierefreiheit: verlinkte Fotos ohne Alternativtext bekommen „Foto in voller Größe öffnen“ als Namen; Feuerwehr-Profile ohne „Feuerwehr:“ im Browser-Tab.
+
 ## Neu in 1.4.1
 
 - Lightbox liegt jetzt über allem – auch über Cookie-Banner und WordPress-Werkzeugleiste.
