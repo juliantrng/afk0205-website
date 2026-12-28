@@ -16,6 +16,11 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.7
+
+- Fehlerseite: Schnelllinks (Startseite, Alle Berichte, Feuerwehren, Termine, Kontakt), Tab-Titel „Seite nicht gefunden“.
+- Suche: passende Feuerwehr-Profile werden über den Treffern als Link angezeigt (z. B. „Kaning“).
+
 ## Neu in 1.4.6
 
 - Personen-Karten auch mit dem inneren Gruppen-Container klassischer Themes im Raster.

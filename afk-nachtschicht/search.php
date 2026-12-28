@@ -17,6 +17,24 @@ $afk_s = get_search_query();
 	</div>
 </header>
 <div class="wrap wrap--narrow page-body">
+	<?php
+	// Passende Feuerwehr-Profile zuerst zeigen (z. B. Suche nach „Kaning“).
+	$afk_ff = array();
+	if ( '' !== $afk_s && mb_strlen( $afk_s ) >= 3 ) {
+		foreach ( afk_ns_wehren() as $w ) {
+			if ( false !== mb_stripos( $w['term']->name, $afk_s ) || false !== mb_stripos( $afk_s, afk_ns_kurzname( $w['term']->name ) ) ) {
+				$afk_ff[] = $w['term'];
+			}
+		}
+	}
+	?>
+	<?php if ( $afk_ff ) : ?>
+		<nav class="chips quick-links" aria-label="Passende Feuerwehren">
+			<?php foreach ( $afk_ff as $t ) : ?>
+				<a class="chip" href="<?php echo esc_url( get_term_link( $t ) ); ?>">Profil: <?php echo esc_html( $t->name ); ?></a>
+			<?php endforeach; ?>
+		</nav>
+	<?php endif; ?>
 	<?php if ( '' === $afk_s ) : ?>
 		<p class="section-sub">Suchbegriff eingeben, z. B. „Waldbrand“, „Döbriach“ oder „Atemschutz“.</p>
 	<?php elseif ( have_posts() ) : ?>

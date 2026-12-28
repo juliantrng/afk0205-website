@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_NS_VERSION', '1.4.6' );
+define( 'AFK_NS_VERSION', '1.4.7' );
 define( 'AFK_NS_DIR', get_template_directory() );
 define( 'AFK_NS_URL', get_template_directory_uri() );
 
@@ -187,3 +187,25 @@ function afk_ns_alte_seiten_umleiten() {
 	}
 }
 add_action( 'template_redirect', 'afk_ns_alte_seiten_umleiten' );
+
+/**
+ * Browser-Tab bei Fehlerseiten: „Seite nicht gefunden“ statt „404“.
+ *
+ * @param string $title Titel.
+ * @return string
+ */
+function afk_ns_404_titel( $title ) {
+	return is_404() ? 'Seite nicht gefunden | ' . get_bloginfo( 'name' ) : $title;
+}
+add_filter( 'pre_get_document_title', 'afk_ns_404_titel', 9999 );
+add_filter( 'the_seo_framework_title_from_generation', 'afk_ns_404_titel_tsf', 10, 1 );
+
+/**
+ * Dasselbe für The SEO Framework (nur der Titelteil, ohne Seitenname).
+ *
+ * @param string $title Titel.
+ * @return string
+ */
+function afk_ns_404_titel_tsf( $title ) {
+	return is_404() ? 'Seite nicht gefunden' : $title;
+}
