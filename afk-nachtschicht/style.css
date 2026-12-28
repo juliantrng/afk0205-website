@@ -3,7 +3,7 @@ Theme Name:   AFK Nachtschicht
 Theme URI:    https://www.afk-millstatt-radenthein.at/
 Author:       AFK Millstatt – Radenthein, Öffentlichkeitsarbeit
 Description:  Dunkles Theme für das Abschnittsfeuerwehrkommando Millstatt – Radenthein. Arbeitet mit dem Plugin „AFK Core“ zusammen (Feuerwehren, Aufmacher, Hinweisband, Alarmierungen, Sicherheitstipps). Schriften lokal eingebunden, keine externen Dienste.
-Version:      1.4.5
+Version:      1.4.6
 Requires at least: 6.3
 Requires PHP: 7.4
 License:      GPL-2.0-or-later
@@ -471,10 +471,13 @@ a.ticker__item:hover .ticker__text { text-decoration: underline; }
 .box > :first-child { margin-top: 0; }
 .box > :last-child { margin-bottom: 0; }
 /* Personen-Karten (z. B. Abschnittsfeuerwehrausschuss): Gruppenblock „people“ mit Gruppen „person“ */
-.people { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin: 0 0 48px; }
-.people.is-layout-flow > *, .people.is-layout-constrained > * { margin: 0; max-width: none; }
-.person { display: flex; flex-direction: column; gap: 4px; padding: 20px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); }
-.person > * { margin: 0 !important; }
+.people { margin: 0 0 48px; }
+/* Klassische Themes packen den Gruppeninhalt in .wp-block-group__inner-container – das Raster sitzt dann dort. */
+.people:not(:has(> .wp-block-group__inner-container)), .people > .wp-block-group__inner-container { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.people .wp-block-group__inner-container > *, .people > * { margin: 0; max-width: none; }
+.person { padding: 20px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); }
+.person:not(:has(> .wp-block-group__inner-container)), .person > .wp-block-group__inner-container { display: flex; flex-direction: column; gap: 4px; height: 100%; }
+.person > *, .person > .wp-block-group__inner-container > * { margin: 0 !important; }
 .person .wp-block-image { margin: 0 0 12px !important; }
 .person .wp-block-image img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 4px; }
 .person .wp-block-image figcaption { margin-top: 6px; font-size: 13px; color: var(--c-muted); }
