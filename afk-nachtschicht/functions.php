@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_NS_VERSION', '1.4.4' );
+define( 'AFK_NS_VERSION', '1.4.5' );
 define( 'AFK_NS_DIR', get_template_directory() );
 define( 'AFK_NS_URL', get_template_directory_uri() );
 
@@ -160,3 +160,30 @@ function afk_ns_bildlink_name( $html, $block ) {
 	);
 }
 add_filter( 'render_block', 'afk_ns_bildlink_name', 10, 2 );
+
+/**
+ * Ausgediente Seiten auf ihre Nachfolger umleiten: /service/ → Downloads, /archiv/ → Alle Berichte.
+ * Unterseiten (z. B. /service/der-richtige-notruf/) bleiben unberührt.
+ */
+function afk_ns_alte_seiten_umleiten() {
+	if ( ! is_page() || is_preview() ) {
+		return;
+	}
+	$id = get_queried_object_id();
+	if ( get_post_field( 'post_parent', $id ) ) {
+		return;
+	}
+	$slug = get_post_field( 'post_name', $id );
+	$ziel = '';
+	if ( 'service' === $slug ) {
+		$dl   = get_page_by_path( 'service/downloads' );
+		$ziel = $dl ? get_permalink( $dl ) : '';
+	} elseif ( 'archiv' === $slug ) {
+		$ziel = afk_ns_alle_berichte_url();
+	}
+	if ( $ziel ) {
+		wp_safe_redirect( $ziel, 301 );
+		exit;
+	}
+}
+add_action( 'template_redirect', 'afk_ns_alte_seiten_umleiten' );

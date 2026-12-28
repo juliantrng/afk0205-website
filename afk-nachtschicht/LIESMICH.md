@@ -16,6 +16,11 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.5
+
+- Personen-Karten: Gruppenblock mit Klasse `people`, darin Gruppen mit Klasse `person`; Absätze mit `person__fn` (Funktion), `person__name`, `person__ff`, `person__kontakt`. Erstes Bild in der Karte wird hochkant zugeschnitten.
+- Umleitungen (301): `/service/` → Downloads, `/archiv/` → Alle Berichte. Unterseiten von Service bleiben erreichbar.
+
 ## Neu in 1.4.4
 
 - Kästen (`.box`, z. B. Gruppenblock mit Klasse „box“) ohne zusätzlichen Abstand oben und unten.
