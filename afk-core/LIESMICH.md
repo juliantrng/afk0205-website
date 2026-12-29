@@ -6,6 +6,10 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.16.0
+
+- Neue Bilder und Galerien werden im Editor standardmäßig auf die Mediendatei verlinkt („Link zu: Mediendatei“ muss nicht mehr gewählt werden).
+
 ## Neu in 0.15.0
 
 - Menü **Jahresbilanz**: je Jahr Brand-, technische und sonstige Einsätze sowie Mitglieder je Feuerwehr, dazu Einsatzstunden, Jugendmitglieder und Quelle für den Abschnitt; Häkchen für den Kasten auf der Startseite. Leere Felder werden auf der Seite weggelassen.

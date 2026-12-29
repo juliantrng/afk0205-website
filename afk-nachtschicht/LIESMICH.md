@@ -16,6 +16,11 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.7.0
+
+- Seitenvorlage „Fahrzeuge“: alle Fahrzeuge aus den Feuerwehr-Profilen als Karten je Feuerwehr, Filter nach Art (Löschfahrzeuge, Rüst- und Sonderfahrzeuge, Mannschaft und Kommando, Anhänger und Boote), Erklärung der Abkürzungen.
+- Lightbox: öffnet jetzt alle Fotos in Berichten – auch Bilder ohne Link und Bilder mit Link auf die Anhangseite. Echte Links und kleine Symbole bleiben unverändert.
+
 ## Neu in 1.6.0
 
 - Jahresbilanz: Seitenvorlage „Jahresbilanz“ (Kennzahlen mit Vorjahresvergleich, Einsatzarten, Alarmierungen je Feuerwehr, Jahreswahl) und Kasten „Ein Jahr im Abschnitt“ auf der Startseite. Daten aus AFK Core 0.15.0.

@@ -3,7 +3,7 @@ Theme Name:   AFK Nachtschicht
 Theme URI:    https://www.afk-millstatt-radenthein.at/
 Author:       AFK Millstatt – Radenthein, Öffentlichkeitsarbeit
 Description:  Dunkles Theme für das Abschnittsfeuerwehrkommando Millstatt – Radenthein. Arbeitet mit dem Plugin „AFK Core“ zusammen (Feuerwehren, Aufmacher, Hinweisband, Alarmierungen, Sicherheitstipps). Schriften lokal eingebunden, keine externen Dienste.
-Version:      1.6.0
+Version:      1.7.0
 Requires at least: 6.3
 Requires PHP: 7.4
 License:      GPL-2.0-or-later
@@ -722,4 +722,31 @@ img.lb-ausloeser:focus-visible { outline: 3px solid var(--c-yellow); outline-off
 	.bilanz-ff .bilanz-balken { grid-column: 1 / -1; grid-row: 2; }
 	.bilanz-legende { flex-direction: column; font-size: 16px; }
 	.stat__extra { font-size: 13px; }
+}
+
+/* ---------- Fahrzeuge ---------- */
+.fzg-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 32px; }
+.fzg-filter__n { margin-left: 6px; font-weight: 400; opacity: .75; }
+.fzg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s-grid); }
+.fzg-karte { background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 22px 22px 10px; position: relative; }
+.fzg-karte::before { content: ""; position: absolute; top: 0; left: 22px; width: 36px; height: 4px; background: var(--c-red); }
+.fzg-karte__titel { margin: 4px 0 2px; font-family: var(--f-display); font-weight: 700; font-size: 22px; text-transform: uppercase; line-height: var(--lh-title); }
+.fzg-karte__titel a { color: var(--c-text); text-decoration: none; }
+.fzg-karte__titel a:hover { color: var(--c-yellow); text-decoration: underline; }
+.fzg-karte__ort { margin: 0 0 10px; font-size: 15px; color: var(--c-muted); }
+.fzg-liste { margin: 0; padding: 0; list-style: none; }
+.fzg-liste li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; align-items: baseline; padding: 10px 0; border-top: 1px solid var(--c-line); }
+.fzg-name { font-weight: 700; font-size: 18px; }
+.fzg-art { font-size: 13px; color: var(--c-muted); }
+.fzg-art--loesch { color: var(--c-yellow); }
+.fzg-abk { margin-top: 56px; }
+.fzg-abk .eyebrow { margin-bottom: 16px; }
+.fzg-abk dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 0 32px; margin: 0; }
+.fzg-abk dl > div { display: grid; grid-template-columns: 84px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid var(--c-line); }
+.fzg-abk dt { font-family: var(--f-display); font-weight: 700; font-size: 17px; color: var(--c-yellow); }
+.fzg-abk dd { margin: 0; font-size: 16px; color: var(--c-text-2); line-height: 1.45; }
+.fzg-text { margin-top: 40px; }
+@media (max-width: 600px) {
+	.fzg-grid { grid-template-columns: 1fr; }
+	.fzg-abk dl { grid-template-columns: 1fr; }
 }

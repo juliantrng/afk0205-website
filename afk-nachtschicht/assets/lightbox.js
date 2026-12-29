@@ -1,8 +1,9 @@
 /**
  * AFK Nachtschicht – eigene Lightbox für Fotos in Berichten.
  *
- * Erfasst verlinkte Bilder (Link auf die Bilddatei) und Galerie-Bilder ohne Link im Text eines
- * Beitrags. Alle Fotos eines Beitrags bilden eine Reihe: Pfeile, Tastatur (← → Esc),
+ * Erfasst alle Fotos im Text eines Beitrags – egal ob sie auf die Bilddatei, auf die Anhangseite
+ * oder gar nicht verlinkt sind (nur echte Links auf andere Seiten und kleine Symbole bleiben, wie sie
+ * sind). Alle Fotos eines Beitrags bilden eine Reihe: Pfeile, Tastatur (← → Esc),
  * Wischen am Handy, Zähler, Bildunterschrift. Keine Abhängigkeiten, keine Verbindungen zu Dritten.
  */
 (function () {
@@ -33,18 +34,41 @@
 		return text;
 	}
 
+	// Link auf eine Anhangseite dieser Website (statt auf die Bilddatei) – wird wie ein Foto behandelt.
+	function anhangLink(a, img) {
+		if (a.origin !== location.origin && a.hostname.replace(/^www\./, '') !== location.hostname.replace(/^www\./, '')) { return false; }
+		return /[?&](attachment_id|attachment)=/.test(a.search) || a.getAttribute('rel') === 'attachment' ||
+			(/\bwp-image-\d+\b/.test(img.className) && !!img.closest('figure, .gallery-item'));
+	}
+
+	// Kleine Bilder (Symbole, Logos im Text) nicht vergrößern.
+	function zuKlein(img) {
+		var w = parseInt(img.getAttribute('width'), 10) || img.naturalWidth || 0;
+		return w > 0 && w < 200;
+	}
+
 	function sammeln(entry) {
 		var liste = [];
-		entry.querySelectorAll('a[href] img, .wp-block-gallery img, .gallery img').forEach(function (img) {
+		entry.querySelectorAll('img').forEach(function (img) {
 			var a = img.closest('a[href]');
-			var src;
+			var src, ausloeser;
 			if (a) {
-				if (!BILD.test(a.getAttribute('href'))) { return; } // Link auf Anhangseite o. Ä. – nicht anfassen
-				src = a.href;
+				var href = a.getAttribute('href') || '';
+				if (BILD.test(href)) {
+					src = a.href;
+				} else if (anhangLink(a, img)) {
+					src = groesstesBild(img);
+				} else {
+					return; // echter Link (andere Seite, Dokument …) – nicht anfassen
+				}
+				ausloeser = a;
 			} else {
+				// Ohne Link: in Galerien immer, sonst nur in Berichten (Seiten haben z. B. Porträts in Karten).
+				if (!img.closest('.wp-block-gallery, .gallery') && !document.body.classList.contains('single-post')) { return; }
+				if (zuKlein(img)) { return; }
 				src = groesstesBild(img);
+				ausloeser = img;
 			}
-			var ausloeser = a || img;
 			if (liste.some(function (x) { return x.el === ausloeser; })) { return; }
 			liste.push({ el: ausloeser, src: src, text: unterschrift(ausloeser), thumb: img.currentSrc || img.src });
 		});
