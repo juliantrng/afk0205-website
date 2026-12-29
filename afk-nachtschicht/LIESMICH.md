@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.9
+
+- Termine: Auswahl „Feuerwehr“ entfernt, nur noch Kommende/Vergangene.
+
 ## Neu in 1.4.8
 
 - Feuerwehr-Profil: Rüsthaus-Adresse sauber in zwei Zeilen (Straße / PLZ Ort) mit Link „Auf der Karte zeigen“ (OpenStreetMap, nur Link, keine Einbettung).

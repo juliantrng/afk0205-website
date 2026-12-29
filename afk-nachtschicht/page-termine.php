@@ -3,7 +3,7 @@
  * Template Name: Termine
  *
  * Übersicht der Termine aus AFK Core: kommende (nach Monaten gruppiert) oder vergangene,
- * filterbar nach Feuerwehr, mit Kalender-Abo.
+ * mit Kalender-Abo (Filter nach Feuerwehr nur noch über ?ff= in der Adresse).
  *
  * @package afk-nachtschicht
  */
@@ -55,20 +55,8 @@ while ( have_posts() ) :
 						<a class="chip<?php echo $afk_vergang ? ' is-active' : ''; ?>" href="<?php echo esc_url( $afk_link( array( 'zeitraum' => 'vergangen' ) ) ); ?>"<?php echo $afk_vergang ? ' aria-current="page"' : ''; ?>>Vergangene</a>
 					</div>
 				</div>
-				<div class="filters__selects">
-					<div class="filters__group filters__group--select">
-						<label class="filters__label" for="afk-te-ff">Feuerwehr</label>
-						<select class="select" id="afk-te-ff" name="ff" data-autosubmit>
-							<option value="">Alle Feuerwehren</option>
-							<?php foreach ( afk_ns_wehren() as $w ) : ?>
-								<option value="<?php echo esc_attr( $w['term']->slug ); ?>" <?php selected( $afk_ff, $w['term']->slug ); ?>><?php echo esc_html( $w['term']->name ); ?></option>
-							<?php endforeach; ?>
-						</select>
-					</div>
-				</div>
 				<?php if ( $afk_vergang ) : ?><input type="hidden" name="zeitraum" value="vergangen"><?php endif; ?>
 				<div class="filters__end">
-					<button class="btn btn--ghost btn--sm filters__apply" type="submit">Anzeigen</button>
 					<span class="result-count" role="status"><?php echo esc_html( sprintf( _n( '%d Termin', '%d Termine', (int) $afk_q->found_posts, 'afk-nachtschicht' ), (int) $afk_q->found_posts ) ); ?></span>
 				</div>
 			</form>
