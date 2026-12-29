@@ -6,6 +6,10 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.17.2
+
+- Update-Liste wird gegen fehlerhafte Filter anderer Plugins (ältere WPO365-Versionen) geschützt, damit Plugin-Updates wieder erscheinen.
+
 ## Neu in 0.17.1
 
 - Werkzeuge → Update-Prüfung: zeigt, was WordPress über Plugin-Updates weiß.

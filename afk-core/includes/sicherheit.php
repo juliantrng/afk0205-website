@@ -261,3 +261,30 @@ function afk_sich_update_seite() {
 	}
 	echo '</pre></div>';
 }
+
+/* ---------- Update-Liste gegen kaputte Plugin-Filter schützen ---------- */
+
+/*
+ * Ältere WPO365-Versionen geben beim Speichern der Update-Liste manchmal keinen gültigen Wert zurück.
+ * Dann speichert WordPress nichts, und Updates von Plugins werden nie angezeigt. Wir merken uns die
+ * Liste vor allen anderen Filtern und setzen sie wieder ein, falls sie unterwegs verloren geht.
+ */
+$GLOBALS['afk_sich_update_liste'] = null;
+add_filter(
+	'pre_set_site_transient_update_plugins',
+	function ( $wert ) {
+		$GLOBALS['afk_sich_update_liste'] = is_object( $wert ) ? clone $wert : null;
+		return $wert;
+	},
+	-1000
+);
+add_filter(
+	'pre_set_site_transient_update_plugins',
+	function ( $wert ) {
+		if ( ! is_object( $wert ) && is_object( $GLOBALS['afk_sich_update_liste'] ) ) {
+			return $GLOBALS['afk_sich_update_liste'];
+		}
+		return $wert;
+	},
+	998
+);
