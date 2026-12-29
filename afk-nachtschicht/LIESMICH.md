@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.7.1
+
+- Fahrzeuge: Art beim einzelnen Fahrzeug in der Einzahl.
+
 ## Neu in 1.7.0
 
 - Seitenvorlage „Fahrzeuge“: alle Fahrzeuge aus den Feuerwehr-Profilen als Karten je Feuerwehr, Filter nach Art (Löschfahrzeuge, Rüst- und Sonderfahrzeuge, Mannschaft und Kommando, Anhänger und Boote), Erklärung der Abkürzungen.

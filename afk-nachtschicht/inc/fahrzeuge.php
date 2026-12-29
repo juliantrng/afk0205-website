@@ -22,6 +22,22 @@ function afk_ns_fahrzeug_arten() {
 }
 
 /**
+ * Art in der Einzahl (für die Zeile beim Fahrzeug).
+ *
+ * @param string $art Schlüssel.
+ * @return string
+ */
+function afk_ns_fahrzeug_art_einzahl( $art ) {
+	$e = array(
+		'loesch'     => 'Löschfahrzeug',
+		'ruest'      => 'Rüst-/Sonderfahrzeug',
+		'mannschaft' => 'Mannschaft/Kommando',
+		'anhaenger'  => 'Anhänger/Boot',
+	);
+	return $e[ $art ] ?? '';
+}
+
+/**
  * Art eines Fahrzeugs aus seiner Bezeichnung.
  *
  * @param string $name Bezeichnung, z. B. „TLFA 2000“.

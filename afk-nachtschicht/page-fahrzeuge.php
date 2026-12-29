@@ -67,7 +67,7 @@ while ( have_posts() ) :
 						<?php if ( $e['wehr']['gemeinde'] ) : ?><p class="fzg-karte__ort"><?php echo esc_html( $e['wehr']['gemeinde'] ); ?></p><?php endif; ?>
 						<ul class="fzg-liste">
 							<?php foreach ( $e['fz'] as $f ) : ?>
-								<li><span class="fzg-name"><?php echo esc_html( $f[0] ); ?></span><span class="fzg-art fzg-art--<?php echo esc_attr( $f[1] ); ?>"><?php echo esc_html( $afk_arten[ $f[1] ] ); ?></span></li>
+								<li><span class="fzg-name"><?php echo esc_html( $f[0] ); ?></span><span class="fzg-art fzg-art--<?php echo esc_attr( $f[1] ); ?>"><?php echo esc_html( afk_ns_fahrzeug_art_einzahl( $f[1] ) ); ?></span></li>
 							<?php endforeach; ?>
 						</ul>
 					</section>
