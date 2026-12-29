@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.6.0
+
+- Jahresbilanz: Seitenvorlage „Jahresbilanz“ (Kennzahlen mit Vorjahresvergleich, Einsatzarten, Alarmierungen je Feuerwehr, Jahreswahl) und Kasten „Ein Jahr im Abschnitt“ auf der Startseite. Daten aus AFK Core 0.15.0.
+
 ## Neu in 1.5.0
 
 - Hauptmenü mit Untermenüs (eine Ebene): am PC Aufklapper beim Darüberfahren/Antippen bzw. über den Pfeil-Knopf, am Handy aufklappbare Abschnitte. Esc und Klick daneben schließen.

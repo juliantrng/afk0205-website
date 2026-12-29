@@ -188,6 +188,8 @@ $afk_q = new WP_Query( $afk_args );
 	</div>
 </section>
 
+<?php afk_ns_bilanz_startseite(); ?>
+
 <?php /* ---------- Feuerwehren ---------- */ ?>
 <?php if ( $afk_wehren ) : ?>
 	<section class="band section" id="feuerwehren" aria-labelledby="afk-ff-h">
