@@ -6,6 +6,11 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.18.0
+
+- Eigener Spam-Schutz für Kontaktformulare (verstecktes Feld + signierte Zeitprüfung) – ersetzt das Plugin „Honeypot for Contact Form 7 / CF7 Apps“.
+- Werkzeuge → WordPress-Check: Überblick über System, Benutzer, Rollen, Plugins, Inhalte, Datenbank und geplante Aufgaben.
+
 ## Neu in 0.17.2
 
 - Update-Liste wird gegen fehlerhafte Filter anderer Plugins (ältere WPO365-Versionen) geschützt, damit Plugin-Updates wieder erscheinen.
