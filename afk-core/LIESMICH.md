@@ -6,6 +6,11 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.18.1
+
+- Werkzeuge → Aufräumen: entfernt Reste nicht mehr installierter Plugins (Tabellen, Einstellungen, geplante Aufgaben, alte Inhaltstypen, Papierkorb) – erst Liste, dann Knopf. Andere Installationen in derselben Datenbank bleiben unberührt.
+- PHP-Warnungen werden öffentlich nicht mehr angezeigt.
+
 ## Neu in 0.18.0
 
 - Eigener Spam-Schutz für Kontaktformulare (verstecktes Feld + signierte Zeitprüfung) – ersetzt das Plugin „Honeypot for Contact Form 7 / CF7 Apps“.

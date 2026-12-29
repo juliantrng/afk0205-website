@@ -150,3 +150,192 @@ function afk_wpcheck_seite() {
 	}
 	echo '</div>';
 }
+
+/* =====================================================================
+ * Aufräumen: Reste alter Plugins entfernen (erst Liste, dann auf Knopfdruck)
+ * =================================================================== */
+
+/**
+ * Was gelöscht würde.
+ *
+ * @return array
+ */
+function afk_aufr_plan() {
+	global $wpdb;
+	$p = $wpdb->prefix;
+
+	// Tabellen: nur mit DIESEM Präfix, ohne WordPress-Kern und ohne Tabellen aktiver Plugins.
+	$behalten = array( 'commentmeta', 'comments', 'links', 'options', 'postmeta', 'posts', 'term_relationships', 'term_taxonomy', 'termmeta', 'terms', 'usermeta', 'users', 'afk_statistik' );
+	$tabellen = array();
+	foreach ( $wpdb->get_col( $wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $p ) . '%' ) ) as $t ) { // phpcs:ignore WordPress.DB
+		if ( 0 !== strpos( $t, $p ) ) {
+			continue; // Andere Präfixe (andere Installationen) nie anfassen.
+		}
+		$kurz = substr( $t, strlen( $p ) );
+		if ( in_array( $kurz, $behalten, true ) || 0 === strpos( $kurz, 'actionscheduler_' ) || 0 === strpos( $kurz, 'wpmailsmtp_' ) ) {
+			continue;
+		}
+		$tabellen[] = $t;
+	}
+
+	// Optionen entfernter Plugins und Themes.
+	$muster = array( 'cmplz%', 'complianz%', 'mailpoet%', 'ig\_%', 'nf\_%', 'ninja\_%', 'ninja%forms%', 'frm\_%', 'frmpro%', 'mec\_%', 'monsterinsights%', 'googlesitekit%', 'sg\_%', 'sgo\_%', 'sgs\_%', 'siteground%', 'updraft%', 'litespeed.%', 'ewww%', 'exactdn%', 'smush%', 'wp-smush%', 'wdev%', 'wpmudev%', 'elementor%', '\_elementor%', 'hestia%', 'neve%', 'themeisle%', 'ti\_%', 'otter%', 'obfx%', 'b2s%', 'fs\_%', 'nxs%', 'rop\_%', 'pmb\_%', 'mpdf%', 'pgfw%', 'ptpdf%', 'efbl%', 'mif\_%', 'fbv%', 'filebird%', 'jqlb%', 'loginpress%', 'aiowps%', 'aio\_wp\_security%', 'rsssl%', 'wpseo%', 'yoast%', 'wpforms%', 'omgf%', 'akismet%', 'jetpack%', 'jpsq%', 'wpsupercache%', 'supercache%', 'translatepress%', 'publishpress%', 'cdp\_%', 'wpbitly%', 'wposso%', 'wpoauth%', 'subscribe2%', 'analyst%', 'honeypot4cf7%', 'cf7apps%', 'ai1wm%', 'anr\_%', 'nivo%', 'ucp\_%', 'slb\_%', 'dnh\_%', 'fta\_%', 'cnfp%', 'wphc%', 'seedprod%', 'seed\_%', 'members\_%', 'theme\_mods\_hestia', 'theme\_mods\_neve', 'theme\_mods\_twentytwenty%', 'theme\_mods\_ipsum%', 'widget\_mec%', 'widget\_ig%', 'widget\_mailpoet%', 'widget\_nf%', 'widget\_frm%', 'wpo\_cache%', 'wp-optimize%', 'wpo\_minify%', 'wpo\_smush%', 'wpo\_weekly%', 'wpo\_update%' );
+	$where   = implode( ' OR ', array_fill( 0, count( $muster ), 'option_name LIKE %s' ) );
+	$optionen = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE $where", $muster ) ); // phpcs:ignore WordPress.DB
+	// Sicherheitsnetz: nie Optionen aktiver Plugins.
+	$optionen = array_values( array_filter( $optionen, fn( $o ) => ! preg_match( '~^(afk|acf|autodescription|cloudflare|wpcf7|wp_mail_smtp|wpo365|action_scheduler|members_settings$)~', $o ) ) );
+
+	// Geplante Aufgaben, für die kein Plugin mehr zuständig ist.
+	$cron = array();
+	foreach ( (array) _get_cron_array() as $hooks ) {
+		foreach ( array_keys( $hooks ) as $h ) {
+			// Aufgaben von WordPress selbst und aktiven Plugins nie anfassen (manche hängen ihre Aktion
+			// erst im Cron-Lauf an und wären hier sonst fälschlich „verwaist“).
+			if ( preg_match( '~^(wp_|wp-|afk_|acf_|action_scheduler|delete_expired|recovery_mode|wpo_check_password|wpo365|wpmailsmtp|wp_mail_smtp|cloudflare|the_seo|tsf_|autodescription|wpcf7|members)~', $h ) ) {
+				continue;
+			}
+			if ( ! has_action( $h ) && ! in_array( $h, $cron, true ) ) {
+				$cron[] = $h;
+			}
+		}
+	}
+
+	// Inhalte mit nicht mehr registrierten Typen + Papierkorb.
+	$typen = array();
+	foreach ( $wpdb->get_results( "SELECT post_type, COUNT(*) n FROM $wpdb->posts GROUP BY post_type" ) as $z ) { // phpcs:ignore WordPress.DB
+		if ( ! post_type_exists( $z->post_type ) ) {
+			$typen[ $z->post_type ] = (int) $z->n;
+		}
+	}
+	$papierkorb = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->posts WHERE post_status = 'trash'" ); // phpcs:ignore WordPress.DB
+
+	// Benutzermeta entfernter Plugins (u. a. Zugangsschlüssel).
+	$um = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $wpdb->usermeta WHERE meta_key LIKE 'googlesitekit%' OR meta_key LIKE '%googlesitekit%' OR meta_key LIKE 'wpseo%' OR meta_key LIKE '\_yoast%' OR meta_key LIKE 'mailpoet%' OR meta_key LIKE 'elementor%' OR meta_key LIKE '%monsterinsights%' OR meta_key LIKE 'aiowps%' OR meta_key LIKE 'b2s%' OR meta_key LIKE 'loginpress%' OR meta_key LIKE 'wpforms%' OR meta_key LIKE 'frm\_%' OR meta_key LIKE 'nf\_%' OR meta_key LIKE 'sg\_%' OR meta_key LIKE 'mec\_%' OR meta_key LIKE 'updraft%' OR meta_key LIKE 'cmplz%'" ); // phpcs:ignore WordPress.DB
+
+	$bot = get_user_by( 'login', 'connectr' );
+	$dropin = WP_CONTENT_DIR . '/db.php';
+	$qm     = is_readable( $dropin ) && false !== strpos( (string) file_get_contents( $dropin, false, null, 0, 2000 ), 'Query Monitor' ) && ! is_dir( WP_PLUGIN_DIR . '/query-monitor' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+
+	return array(
+		'tabellen'   => $tabellen,
+		'optionen'   => $optionen,
+		'cron'       => $cron,
+		'typen'      => $typen,
+		'papierkorb' => $papierkorb,
+		'usermeta'   => $um,
+		'bot'        => ( $bot && ! $bot->roles && ! count_user_posts( $bot->ID, array( 'post', 'page', 'attachment' ) ) ) ? $bot->ID : 0,
+		'dropin'     => $qm,
+	);
+}
+
+/**
+ * Aufräumen ausführen.
+ *
+ * @return array Ergebnis.
+ */
+function afk_aufr_ausfuehren() {
+	global $wpdb;
+	$plan = afk_aufr_plan();
+	$erg  = array();
+
+	foreach ( $plan['tabellen'] as $t ) {
+		$wpdb->query( 'DROP TABLE IF EXISTS `' . esc_sql( $t ) . '`' ); // phpcs:ignore WordPress.DB
+	}
+	$erg[] = count( $plan['tabellen'] ) . ' Tabellen entfernt';
+
+	foreach ( $plan['optionen'] as $o ) {
+		delete_option( $o );
+	}
+	$erg[] = count( $plan['optionen'] ) . ' Einstellungen entfernt';
+
+	foreach ( $plan['cron'] as $h ) {
+		wp_unschedule_hook( $h );
+	}
+	$erg[] = count( $plan['cron'] ) . ' geplante Aufgaben entfernt';
+
+	$n = 0;
+	foreach ( array_keys( $plan['typen'] ) as $typ ) {
+		foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM $wpdb->posts WHERE post_type = %s", $typ ) ) as $id ) { // phpcs:ignore WordPress.DB
+			wp_delete_post( (int) $id, true );
+			++$n;
+		}
+	}
+	$erg[] = $n . ' Inhalte alter Typen entfernt';
+
+	$n = 0;
+	foreach ( $wpdb->get_col( "SELECT ID FROM $wpdb->posts WHERE post_status = 'trash'" ) as $id ) { // phpcs:ignore WordPress.DB
+		wp_delete_post( (int) $id, true );
+		++$n;
+	}
+	$erg[] = $n . ' Einträge aus dem Papierkorb gelöscht';
+
+	$n     = $wpdb->query( "DELETE FROM $wpdb->usermeta WHERE meta_key LIKE 'googlesitekit%' OR meta_key LIKE '%googlesitekit%' OR meta_key LIKE 'wpseo%' OR meta_key LIKE '\_yoast%' OR meta_key LIKE 'mailpoet%' OR meta_key LIKE 'elementor%' OR meta_key LIKE '%monsterinsights%' OR meta_key LIKE 'aiowps%' OR meta_key LIKE 'b2s%' OR meta_key LIKE 'loginpress%' OR meta_key LIKE 'wpforms%' OR meta_key LIKE 'frm\_%' OR meta_key LIKE 'nf\_%' OR meta_key LIKE 'sg\_%' OR meta_key LIKE 'mec\_%' OR meta_key LIKE 'updraft%' OR meta_key LIKE 'cmplz%'" ); // phpcs:ignore WordPress.DB
+	$erg[] = (int) $n . ' Benutzer-Einträge alter Plugins entfernt';
+
+	if ( $plan['bot'] ) {
+		require_once ABSPATH . 'wp-admin/includes/user.php';
+		wp_delete_user( $plan['bot'] );
+		$erg[] = 'Benutzer „connectr“ gelöscht';
+	}
+	if ( $plan['dropin'] ) {
+		wp_delete_file( WP_CONTENT_DIR . '/db.php' );
+		$erg[] = 'Query-Monitor-Drop-in (db.php) gelöscht';
+	}
+	update_option( 'afk_aufgeraeumt', array( 'zeit' => time(), 'ergebnis' => $erg ), false );
+	return $erg;
+}
+
+add_action(
+	'admin_post_afk_aufraeumen',
+	function () {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( 'Keine Berechtigung.' );
+		}
+		check_admin_referer( 'afk_aufraeumen' );
+		afk_aufr_ausfuehren();
+		wp_safe_redirect( admin_url( 'tools.php?page=afk-aufraeumen&fertig=1' ) );
+		exit;
+	}
+);
+
+add_action(
+	'admin_menu',
+	function () {
+		add_management_page( 'Aufräumen', 'Aufräumen', 'manage_options', 'afk-aufraeumen', 'afk_aufr_seite' );
+	}
+);
+
+/**
+ * Seite: Liste + Knopf.
+ */
+function afk_aufr_seite() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$plan = afk_aufr_plan();
+	echo '<div class="wrap"><h1>Aufräumen</h1>';
+	$letzt = get_option( 'afk_aufgeraeumt' );
+	if ( $letzt ) {
+		echo '<div class="notice notice-success"><p>Zuletzt aufgeräumt am ' . esc_html( wp_date( 'd.m.Y H:i', $letzt['zeit'] ) ) . ': ' . esc_html( implode( ' · ', $letzt['ergebnis'] ) ) . '</p></div>';
+	}
+	echo '<p>Entfernt Reste von Plugins, die nicht mehr installiert sind. Tabellen anderer Installationen (anderes Präfix) werden nie angefasst.</p>';
+	$abschnitte = array(
+		'Tabellen (' . count( $plan['tabellen'] ) . ')'            => implode( ', ', $plan['tabellen'] ),
+		'Einstellungen (' . count( $plan['optionen'] ) . ')'       => implode( ', ', $plan['optionen'] ),
+		'Geplante Aufgaben ohne Plugin (' . count( $plan['cron'] ) . ')' => implode( ', ', $plan['cron'] ),
+		'Inhalte alter Typen'                                        => wp_json_encode( $plan['typen'] ),
+		'Papierkorb'                                                 => $plan['papierkorb'] . ' Einträge',
+		'Benutzer-Einträge alter Plugins'                            => $plan['usermeta'],
+		'Benutzer „connectr“ (ohne Rolle, ohne Inhalte)'            => $plan['bot'] ? 'wird gelöscht' : '–',
+		'Query-Monitor-Drop-in db.php'                               => $plan['dropin'] ? 'wird gelöscht' : '–',
+	);
+	echo '<table class="widefat striped" id="afk-aufr-plan"><tbody>';
+	foreach ( $abschnitte as $k => $v ) {
+		echo '<tr><th style="width:280px">' . esc_html( $k ) . '</th><td style="font-family:monospace;font-size:12px">' . esc_html( (string) $v ) . '</td></tr>';
+	}
+	echo '</tbody></table>';
+	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" style="margin-top:16px"><input type="hidden" name="action" value="afk_aufraeumen">';
+	wp_nonce_field( 'afk_aufraeumen' );
+	submit_button( 'Jetzt aufräumen (endgültig)', 'delete', 'afk_los', false );
+	echo '</form></div>';
+}
