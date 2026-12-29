@@ -113,7 +113,7 @@ function afk_wpcheck_daten() {
 	$prefixe = array();
 	foreach ( $wpdb->get_col( "SELECT option_name FROM $wpdb->options WHERE option_name NOT LIKE '\_%transient%'" ) as $n ) { // phpcs:ignore WordPress.DB
 		$p = strtolower( preg_replace( '~[_-].*$~', '', $n ) );
-		$prefixe[ $p ] = ( $prefixe[ $p ] ?? 0 ) + 1;
+		$prefixe[ $p ] = ( isset( $prefixe[ $p ] ) ? $prefixe[ $p ] . ', ' : '' ) . $n;
 	}
 	ksort( $prefixe );
 	$r['Optionen nach Präfix'] = $prefixe;
@@ -179,7 +179,13 @@ function afk_aufr_plan() {
 	}
 
 	// Optionen entfernter Plugins und Themes.
-	$muster = array( 'cmplz%', 'complianz%', 'mailpoet%', 'ig\_%', 'nf\_%', 'ninja\_%', 'ninja%forms%', 'frm\_%', 'frmpro%', 'mec\_%', 'monsterinsights%', 'googlesitekit%', 'sg\_%', 'sgo\_%', 'sgs\_%', 'siteground%', 'updraft%', 'litespeed.%', 'ewww%', 'exactdn%', 'smush%', 'wp-smush%', 'wdev%', 'wpmudev%', 'elementor%', '\_elementor%', 'hestia%', 'neve%', 'themeisle%', 'ti\_%', 'otter%', 'obfx%', 'b2s%', 'fs\_%', 'nxs%', 'rop\_%', 'pmb\_%', 'mpdf%', 'pgfw%', 'ptpdf%', 'efbl%', 'mif\_%', 'fbv%', 'filebird%', 'jqlb%', 'loginpress%', 'aiowps%', 'aio\_wp\_security%', 'rsssl%', 'wpseo%', 'yoast%', 'wpforms%', 'omgf%', 'akismet%', 'jetpack%', 'jpsq%', 'wpsupercache%', 'supercache%', 'translatepress%', 'publishpress%', 'cdp\_%', 'wpbitly%', 'wposso%', 'wpoauth%', 'subscribe2%', 'analyst%', 'honeypot4cf7%', 'cf7apps%', 'ai1wm%', 'anr\_%', 'nivo%', 'ucp\_%', 'slb\_%', 'dnh\_%', 'fta\_%', 'cnfp%', 'wphc%', 'seedprod%', 'seed\_%', 'members\_%', 'theme\_mods\_hestia', 'theme\_mods\_neve', 'theme\_mods\_twentytwenty%', 'theme\_mods\_ipsum%', 'widget\_mec%', 'widget\_ig%', 'widget\_mailpoet%', 'widget\_nf%', 'widget\_frm%', 'wpo\_cache%', 'wp-optimize%', 'wpo\_minify%', 'wpo\_smush%', 'wpo\_weekly%', 'wpo\_update%' );
+	$muster = array( 'cmplz%', 'complianz%', 'mailpoet%', 'ig\_%', 'nf\_%', 'ninja\_%', 'ninja%forms%', 'frm\_%', 'frmpro%', 'mec\_%', 'monsterinsights%', 'googlesitekit%', 'sg\_%', 'sgo\_%', 'sgs\_%', 'siteground%', 'updraft%', 'litespeed.%', 'ewww%', 'exactdn%', 'smush%', 'wp-smush%', 'wdev%', 'wpmudev%', 'elementor%', '\_elementor%', 'hestia%', 'neve%', 'themeisle%', 'ti\_%', 'otter%', 'obfx%', 'b2s%', 'fs\_%', 'nxs%', 'rop\_%', 'pmb\_%', 'mpdf%', 'pgfw%', 'ptpdf%', 'efbl%', 'mif\_%', 'fbv%', 'filebird%', 'jqlb%', 'loginpress%', 'aiowps%', 'aio\_wp\_security%', 'rsssl%', 'wpseo%', 'yoast%', 'wpforms%', 'omgf%', 'akismet%', 'jetpack%', 'jpsq%', 'wpsupercache%', 'supercache%', 'translatepress%', 'publishpress%', 'cdp\_%', 'wpbitly%', 'wposso%', 'wpoauth%', 'subscribe2%', 'analyst%', 'honeypot4cf7%', 'cf7apps%', 'ai1wm%', 'anr\_%', 'nivo%', 'ucp\_%', 'slb\_%', 'dnh\_%', 'fta\_%', 'cnfp%', 'wphc%', 'seedprod%', 'seed\_%', 'members\_%', 'mo\_oauth%', 'multiple\_authors%', 'wo\_options', '\_cdp\_%', 'wp\_smush%', 'theme\_mods\_hestia', 'theme\_mods\_neve', 'theme\_mods\_twentytwenty%', 'theme\_mods\_ipsum%', 'widget\_mec%', 'widget\_ig%', 'widget\_mailpoet%', 'widget\_nf%', 'widget\_frm%', 'wpo\_cache%', 'wp-optimize%', 'wpo\_minify%', 'wpo\_smush%', 'wpo\_weekly%', 'wpo\_update%' );
+	foreach ( array( 'mailpoet', 'frm', 'cmplz', 'monsterinsights', 'googlesitekit', 'sg', 'siteground', 'updraft', 'ewww', 'smush', 'elementor', 'hestia', 'neve', 'themeisle', 'mec', 'nf', 'ninja', 'wpforms', 'wpseo', 'yoast', 'loginpress', 'aiowps', 'b2s', 'fs', 'rop', 'jetpack', 'ig', 'es', 'litespeed', 'omgf', 'efbl', 'mif', 'wpo', 'wp-optimize', 'members', 'cf7apps', 'ppma', 'publishpress', 'mo_oauth' ) as $pl ) {
+		$muster[] = '\\_transient\\_' . $wpdb->esc_like( $pl ) . '\\_%';
+		$muster[] = '\\_transient\\_timeout\\_' . $wpdb->esc_like( $pl ) . '\\_%';
+		$muster[] = '\\_site\\_transient\\_' . $wpdb->esc_like( $pl ) . '\\_%';
+		$muster[] = '\\_site\\_transient\\_timeout\\_' . $wpdb->esc_like( $pl ) . '\\_%';
+	}
 	$where   = implode( ' OR ', array_fill( 0, count( $muster ), 'option_name LIKE %s' ) );
 	$optionen = $wpdb->get_col( $wpdb->prepare( "SELECT option_name FROM $wpdb->options WHERE $where", $muster ) ); // phpcs:ignore WordPress.DB
 	// Sicherheitsnetz: nie Optionen aktiver Plugins.

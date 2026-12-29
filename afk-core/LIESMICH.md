@@ -6,6 +6,11 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.18.2
+
+- Aufräumen: auch Reste von miniOrange OAuth, WP OAuth Server, PublishPress Authors, Copy-Delete-Posts, Smush sowie zwischengespeicherte Daten entfernter Plugins.
+- WordPress-Check: Einstellungen werden mit Namen aufgelistet.
+
 ## Neu in 0.18.1
 
 - Werkzeuge → Aufräumen: entfernt Reste nicht mehr installierter Plugins (Tabellen, Einstellungen, geplante Aufgaben, alte Inhaltstypen, Papierkorb) – erst Liste, dann Knopf. Andere Installationen in derselben Datenbank bleiben unberührt.
