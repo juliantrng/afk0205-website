@@ -89,11 +89,11 @@ $afk_gemeinde = $afk_ist_wehr ? get_term( $afk_term->parent, 'feuerwehr' ) : nul
 						}
 						$afk_adr_haupt = preg_split( '/\s*[,;]\s*|\s+(?=\d{4}\s+\p{L})/u', $afk_adr_erst, -1, PREG_SPLIT_NO_EMPTY );
 						$afk_adr_teile = array_merge( $afk_adr_haupt, $afk_adr_zeilen );
-						$afk_adr_karte = 'https://www.openstreetmap.org/search?query=' . rawurlencode( implode( ', ', $afk_adr_haupt ) );
+						$afk_adr_karte = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( implode( ', ', $afk_adr_haupt ) );
 						?>
 						<div class="ff-facts__adresse"><dt>Rüsthaus</dt><dd>
 							<address><?php echo implode( '<br>', array_map( 'esc_html', $afk_adr_teile ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></address>
-							<a class="ff-facts__karte" href="<?php echo esc_url( $afk_adr_karte ); ?>" target="_blank" rel="noopener">Auf der Karte zeigen<span class="screen-reader-text"> (öffnet OpenStreetMap)</span> ↗</a>
+							<a class="ff-facts__karte" href="<?php echo esc_url( $afk_adr_karte ); ?>" target="_blank" rel="noopener">In Google Maps öffnen<span class="screen-reader-text"> (neuer Tab)</span> ↗</a>
 						</dd></div>
 					<?php endif; ?>
 				</dl>

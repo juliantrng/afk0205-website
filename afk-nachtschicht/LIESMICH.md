@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.10
+
+- Kartenlinks bei Terminen und Rüsthäusern öffnen Google Maps (nur Link, keine Einbettung).
+
 ## Neu in 1.4.9
 
 - Termine: Auswahl „Feuerwehr“ entfernt, nur noch Kommende/Vergangene.

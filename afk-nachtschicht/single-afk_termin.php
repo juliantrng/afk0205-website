@@ -41,7 +41,7 @@ while ( have_posts() ) :
 			<?php if ( $afk_d['ort'] ) : ?>
 				<div class="termin-fakten__zeile">
 					<dt>Wo</dt>
-					<dd><?php echo esc_html( $afk_d['ort'] ); ?> <a class="termin-fakten__karte" href="<?php echo esc_url( 'https://www.openstreetmap.org/search?query=' . rawurlencode( $afk_d['ort'] ) ); ?>" rel="noopener" target="_blank">Karte</a></dd>
+					<dd><?php echo esc_html( $afk_d['ort'] ); ?> <a class="termin-fakten__karte" href="<?php echo esc_url( 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( $afk_d['ort'] ) ); ?>" rel="noopener" target="_blank">In Google Maps öffnen<span class="screen-reader-text"> (neuer Tab)</span> ↗</a></dd>
 				</div>
 			<?php endif; ?>
 			<?php if ( $afk_wehren ) : ?>
