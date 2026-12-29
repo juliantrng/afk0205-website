@@ -3,7 +3,7 @@ Theme Name:   AFK Nachtschicht
 Theme URI:    https://www.afk-millstatt-radenthein.at/
 Author:       AFK Millstatt – Radenthein, Öffentlichkeitsarbeit
 Description:  Dunkles Theme für das Abschnittsfeuerwehrkommando Millstatt – Radenthein. Arbeitet mit dem Plugin „AFK Core“ zusammen (Feuerwehren, Aufmacher, Hinweisband, Alarmierungen, Sicherheitstipps). Schriften lokal eingebunden, keine externen Dienste.
-Version:      1.10.2
+Version:      1.10.3
 Requires at least: 6.3
 Requires PHP: 7.4
 License:      GPL-2.0-or-later
@@ -871,24 +871,15 @@ img.bild--ganz { object-fit: contain !important; }
 	.hero:not(.hero--noimg) .hero__inner { margin-top: -20px; padding-bottom: 20px; }
 }
 
-/* Feuerwehr-Karten mit Bild (Startseite): Foto oben, Name darunter */
-.ff-grid--bild { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-grid-sm); }
-.ff-grid--bild .ff-card { position: relative; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; background: var(--c-surface); }
-.ff-grid--bild .ff-card__bild { position: relative; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 0; background: var(--c-surface-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.ff-grid--bild .ff-card__bild img, .ff-grid--bild .ff-card__img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
-@media (prefers-reduced-motion: no-preference) { .ff-grid--bild .ff-card:hover .ff-card__img { transform: scale(1.04); } }
-.ff-grid--bild .ff-card__bild:has(.ff-card__logo) { background: #17191C; }
-.ff-grid--bild .ff-card__bild img.ff-card__logo { width: 62%; height: auto; max-height: 60%; object-fit: contain; }
-.ff-grid--bild .ff-card__text { display: flex; flex-direction: column; justify-content: center; flex: 1 1 auto; padding: 14px 44px 16px 16px; position: relative; }
-.ff-grid--bild .ff-card > svg { position: absolute; right: 14px; bottom: 18px; }
-.ff-grid--bild .ff-card__name { font-size: 20px; }
-@media (max-width: 1100px) { .ff-grid--bild { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 760px) { .ff-grid--bild { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
-@media (max-width: 600px) {
-	.ff-grid--bild .ff-card__text { padding: 10px 12px 12px; }
-	.ff-grid--bild .ff-card__name { font-size: 16px; }
-	.ff-grid--bild .ff-card__gem { font-size: 11px; }
-}
+/* Feuerwehr-Karten auf der Startseite: ohne Bild, gleich hoch, 4 Spalten */
+.ff-grid--start { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ff-grid--start .ff-card { min-height: 104px; padding: 18px 18px 18px 20px; background: var(--c-surface); border-left: 3px solid var(--c-red); transition: background-color .2s ease, border-color .2s ease; }
+.ff-grid--start .ff-card:hover { background: var(--c-surface-2); border-color: var(--c-akzent); }
+.ff-grid--start .ff-card__text { flex: 1 1 auto; min-width: 0; }
+.ff-grid--start .ff-card__name { font-size: 20px; }
+@media (max-width: 1100px) { .ff-grid--start { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .ff-grid--start { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } }
+@media (max-width: 600px) { .ff-grid--start .ff-card { min-height: 76px; padding: 12px 12px 12px 14px; } .ff-grid--start .ff-card__name { font-size: 16px; } }
 
 /* Zahlenblock: Link zur Jahresbilanz */
 .stats__mehr { margin: 14px 0 0; text-align: right; }
@@ -903,3 +894,35 @@ img.bild--ganz { object-fit: contain !important; }
 	.site-footer__cols { gap: 20px; }
 }
 .bento .tile:first-child .tile__body { flex: none; }
+
+/* =====================================================================
+   1.10.3 – Fußzeile neu
+   =================================================================== */
+.site-footer__inner { display: grid; grid-template-columns: minmax(280px, 400px) 1fr; gap: 40px 72px; padding-top: 64px; padding-bottom: 48px; }
+.site-footer__logo { display: inline-block; }
+.site-footer__logo img { height: 76px; width: auto; }
+.site-footer__claim { margin: 18px 0 0; max-width: 380px; font-size: 16px; line-height: 1.55; color: #B9BDC4; }
+.site-footer__kontakt { display: flex; align-items: center; gap: 14px; margin-top: 24px; padding: 14px 18px; border: 1px solid rgba(255, 255, 255, .16); border-radius: var(--radius); background: rgba(255, 255, 255, .03); color: #FFFFFF; text-decoration: none; transition: border-color .2s ease, background-color .2s ease; }
+.site-footer__kontakt:hover { border-color: var(--c-akzent); background: rgba(255, 255, 255, .06); }
+.site-footer__kontakt svg { flex: none; width: 24px; height: 24px; color: var(--c-akzent); }
+.site-footer__kontakt > span { display: flex; flex-direction: column; min-width: 0; }
+.site-footer__kontakt-label { font-size: 12px; font-weight: 700; letter-spacing: var(--label-track); text-transform: uppercase; color: #9AA0A8; }
+.site-footer__kontakt-mail { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.site-footer__social { margin-top: 16px; }
+.site-footer__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; align-content: start; }
+.site-footer__h { margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid #24272B; }
+.footer-nav { gap: 2px; font-size: 16px; }
+.footer-nav a { padding: 5px 0; color: #D7DAE0; text-decoration: none; }
+.footer-nav a:hover, .footer-nav a:focus-visible { color: var(--c-akzent); text-decoration: underline; text-underline-offset: 4px; }
+.site-footer__unten { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; border-top: 1px solid #1F2124; padding-top: 20px; padding-bottom: 28px; }
+.site-footer__unten .site-footer__copy { padding: 0; border: 0; }
+@media (max-width: 960px) {
+	.site-footer__inner { grid-template-columns: 1fr; padding-top: 48px; }
+}
+@media (max-width: 600px) {
+	.site-footer__logo img { height: 60px; }
+	.site-footer__cols { grid-template-columns: 1fr 1fr; gap: 28px 20px; }
+	.site-footer__cols > div:first-child { grid-column: 1 / -1; }
+	.site-footer__cols > div:first-child .footer-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+	.footer-nav { display: flex; font-size: 15px; }
+}

@@ -218,12 +218,10 @@ $afk_q = new WP_Query( $afk_args );
 					<a class="more-link" href="<?php echo esc_url( afk_ns_feuerwehren_url() ); ?>">Alle Profile →</a>
 				<?php endif; ?>
 			</div>
-			<ul class="ff-grid ff-grid--bild">
+			<ul class="ff-grid ff-grid--start">
 				<?php foreach ( $afk_wehren as $w ) : ?>
 					<li>
 						<a class="ff-card" href="<?php echo esc_url( get_term_link( $w['term'] ) ); ?>">
-							<?php $afk_ffb = (int) afk_ns_field( 'afk_titelbild', 'term_' . $w['term']->term_id ); ?>
-							<span class="ff-card__bild" aria-hidden="true"><?php echo $afk_ffb ? afk_ns_bild( $afk_ffb, 'medium_large', array( 'alt' => '', 'loading' => 'lazy', 'class' => 'ff-card__img' ), false ) : afk_ns_logo_img( 'ff-card__logo' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 							<span class="ff-card__text">
 								<span class="ff-card__gem"><?php echo esc_html( $w['gemeinde'] ); ?></span>
 								<span class="ff-card__name"><?php echo esc_html( $w['term']->name ); ?></span>

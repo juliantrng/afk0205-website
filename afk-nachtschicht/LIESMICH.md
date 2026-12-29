@@ -16,6 +16,11 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.10.3
+
+- Startseite: Feuerwehr-Karten wieder ohne Bild (gleich hoch, 4 Spalten, roter Rand links).
+- Fußzeile neu: größeres Logo, verständlicher Text, E-Mail als Kontaktfeld, Menü in „Abschnitt · Service · Rechtliches“ aufgeteilt, Notrufnummern rechts unten.
+
 ## Neu in 1.10.2
 
 - Startseite: Feuerwehr-Karten neu – großes Foto oben, Name darunter, 4 Spalten (Tablet 3, Handy 2); ohne Titelbild das Logo mittig.

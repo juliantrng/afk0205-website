@@ -117,6 +117,7 @@ function afk_ns_icon( $name, $size = 18 ) {
 		'sonne'   => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
 		'mond'    => '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 		'bell'    => '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+		'mail'    => '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
 		'ext'     => '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
 	);
 	if ( ! isset( $paths[ $name ] ) ) {
@@ -671,3 +672,28 @@ function afk_ns_alt_ergaenzen( $html, $context, $attachment_id ) {
 	return preg_replace( '/<img\s/', '<img alt="' . $alt . '" ', $html, 1 );
 }
 add_filter( 'wp_content_img_tag', 'afk_ns_alt_ergaenzen', 10, 3 );
+
+/**
+ * Menüpunkte der Fußzeile, aufgeteilt in Service und Rechtliches.
+ *
+ * @return array{service: array, recht: array}
+ */
+function afk_ns_footer_gruppen() {
+	$out  = array( 'service' => array(), 'recht' => array() );
+	$locs = get_nav_menu_locations();
+	if ( empty( $locs['footer'] ) ) {
+		return $out;
+	}
+	$items = wp_get_nav_menu_items( $locs['footer'] );
+	if ( ! $items ) {
+		return $out;
+	}
+	foreach ( $items as $it ) {
+		if ( (int) $it->menu_item_parent ) {
+			continue;
+		}
+		$recht = (bool) preg_match( '~impressum|datenschutz|barrierefrei|intern|wp-admin|wp-login~i', $it->url . ' ' . $it->title );
+		$out[ $recht ? 'recht' : 'service' ][] = array( 'url' => $it->url, 'titel' => $it->title );
+	}
+	return $out;
+}
