@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.9.1
+
+- Kleine Links (Brotkrumen, Quellenangaben, Kartenlink, Termintitel) mit mindestens 24 px Klickfläche; Textfeld auf Kacheln deckender; E-Mail in der Fußzeile unterstrichen wie die anderen Links.
+
 ## Neu in 1.9.0
 
 - Vorschau- und Titelbilder: Feld „Wichtiger Bildbereich“ in der Mediathek (oben, Mitte, unten, links, rechts, ganzes Bild). Ohne Angabe bleibt das obere Drittel sichtbar. Hochformat-Bilder werden in Kacheln, Titelbildern und auf Seiten ganz gezeigt, der Rand mit einer unscharfen Kopie gefüllt. Kacheln nutzen ungeschnittene Bildgrößen.
