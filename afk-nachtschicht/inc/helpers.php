@@ -630,3 +630,42 @@ function afk_ns_farbe_im_menue( $items, $args ) {
 	return $items;
 }
 add_filter( 'wp_nav_menu_items', 'afk_ns_farbe_im_menue', 10, 2 );
+
+/**
+ * Bildbeschreibung (alt) für Fotos im Beitragstext ergänzen, wenn keine eingetragen ist.
+ *
+ * Reihenfolge: Alternativtext aus der Mediathek, sonst Bildunterschrift der Mediathek,
+ * sonst „Foto zum Bericht „Titel“ (Bild n)“. Eine eigene Beschreibung im Beitrag hat immer Vorrang.
+ *
+ * @param string $html          img-Tag.
+ * @param string $context       Kontext (the_content …).
+ * @param int    $attachment_id Anhang-ID (0, wenn unbekannt).
+ * @return string
+ */
+function afk_ns_alt_ergaenzen( $html, $context, $attachment_id ) {
+	if ( 'the_content' !== $context || ! in_the_loop() ) {
+		return $html;
+	}
+	if ( preg_match( '/\salt="[^"]+"/', $html ) ) {
+		return $html;
+	}
+	static $zaehler = array();
+	$post_id                = get_the_ID();
+	$zaehler[ $post_id ]    = isset( $zaehler[ $post_id ] ) ? $zaehler[ $post_id ] + 1 : 1;
+	$alt                    = '';
+	if ( $attachment_id ) {
+		$alt = trim( (string) get_post_meta( $attachment_id, '_wp_attachment_image_alt', true ) );
+		if ( '' === $alt ) {
+			$alt = trim( wp_strip_all_tags( (string) wp_get_attachment_caption( $attachment_id ) ) );
+		}
+	}
+	if ( '' === $alt ) {
+		$alt = sprintf( 'Foto zum Bericht „%s“ (Bild %d)', wp_strip_all_tags( get_the_title( $post_id ) ), $zaehler[ $post_id ] );
+	}
+	$alt = esc_attr( $alt );
+	if ( preg_match( '/\salt=""/', $html ) ) {
+		return preg_replace( '/\salt=""/', ' alt="' . $alt . '"', $html, 1 );
+	}
+	return preg_replace( '/<img\s/', '<img alt="' . $alt . '" ', $html, 1 );
+}
+add_filter( 'wp_content_img_tag', 'afk_ns_alt_ergaenzen', 10, 3 );

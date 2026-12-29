@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.8.3
+
+- Barrierefreiheit: Fotos im Beitragstext ohne Bildbeschreibung bekommen automatisch eine (Alternativtext aus der Mediathek, sonst Bildunterschrift, sonst „Foto zum Bericht „Titel“ (Bild n)“). Links im Fließtext und in der Fußzeile sind unterstrichen.
+
 ## Neu in 1.8.2
 
 - Helles oder dunkles Design richtet sich ohne eigene Wahl nach der Einstellung des Geräts (auch beim Umstellen während des Besuchs). Ein Klick auf Sonne/Mond merkt sich die eigene Wahl.
