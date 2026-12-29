@@ -6,6 +6,11 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.14.0
+
+- Medien: neue Uploads ohne 2048-px-Größe, verkleinerte Fassungen mit Qualität 78 und – wenn der Server es kann – als WebP (Filter `afk_medien_webp` zum Abschalten).
+- Werkzeuge → Medien aufräumen: zählt und löscht Bildgrößen früherer Themes/Plugins (Hestia, MEC, MailPoet, Complianz …) und die 2048-px-Größe. Originale, benötigte Größen und direkt verlinkte Dateien bleiben. Unskalierte Originale neben „-scaled“-Bildern werden nur gezählt.
+
 ## Neu in 0.13.1
 
 - Shortcode `[afk_termine]` mit `titel="…"`: zeigt nur kommende Termine, deren Titel eines der Stichwörter enthält (mehrere mit Komma), z. B. für die Seite Feuerwehrjugend.
