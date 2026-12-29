@@ -42,7 +42,6 @@ while ( have_posts() ) :
 						if ( $afk_gr ) {
 							$afk_facts[] = 'gegründet ' . $afk_gr;
 						}
-						$afk_facts[] = sprintf( _n( '%d Bericht', '%d Berichte', (int) $t->count, 'afk-nachtschicht' ), (int) $t->count );
 						?>
 						<a class="ff-profile" href="<?php echo esc_url( get_term_link( $t ) ); ?>">
 							<?php if ( $afk_bild ) : ?>
@@ -52,7 +51,7 @@ while ( have_posts() ) :
 							<?php endif; ?>
 							<span class="ff-profile__body">
 								<span class="ff-profile__name"><?php echo esc_html( $t->name ); ?></span>
-								<span class="ff-profile__facts"><?php echo esc_html( implode( ' · ', $afk_facts ) ); ?></span>
+								<?php if ( $afk_facts ) : ?><span class="ff-profile__facts"><?php echo esc_html( implode( ' · ', $afk_facts ) ); ?></span><?php endif; ?>
 								<span class="ff-profile__more">Zur Feuerwehr →</span>
 							</span>
 						</a>

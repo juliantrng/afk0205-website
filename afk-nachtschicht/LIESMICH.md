@@ -16,6 +16,11 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.8
+
+- Feuerwehr-Profil: Rüsthaus-Adresse sauber in zwei Zeilen (Straße / PLZ Ort) mit Link „Auf der Karte zeigen“ (OpenStreetMap, nur Link, keine Einbettung).
+- Feuerwehren-Übersicht: keine Berichtsanzahl mehr auf den Karten.
+
 ## Neu in 1.4.7
 
 - Fehlerseite: Schnelllinks (Startseite, Alle Berichte, Feuerwehren, Termine, Kontakt), Tab-Titel „Seite nicht gefunden“.

@@ -78,7 +78,24 @@ $afk_gemeinde = $afk_ist_wehr ? get_term( $afk_term->parent, 'feuerwehr' ) : nul
 					<?php if ( $afk_fzg ) : ?>
 						<div><dt>Fahrzeuge</dt><dd><ul><?php foreach ( $afk_fzg as $fz ) : ?><li><?php echo esc_html( $fz ); ?></li><?php endforeach; ?></ul></dd></div>
 					<?php endif; ?>
-					<?php if ( $afk_adresse ) : ?><div><dt>Rüsthaus</dt><dd><?php echo esc_html( $afk_adresse ); ?></dd></div><?php endif; ?>
+					<?php if ( $afk_adresse ) : ?>
+						<?php
+						// Erste Adresse: Straße und PLZ/Ort in zwei Zeilen (egal ob mit Komma, Zeilenumbruch oder Leerzeichen erfasst).
+						// Weitere Zeilen (z. B. „Zweites Rüsthaus: …“) bleiben, wie sie sind. Der Kartenlink zeigt die erste Adresse.
+						$afk_adr_zeilen = array_values( array_filter( array_map( 'trim', preg_split( '/\R/u', $afk_adresse ) ) ) );
+						$afk_adr_erst   = array_shift( $afk_adr_zeilen );
+						if ( $afk_adr_zeilen && preg_match( '/^\d{4}\s/u', $afk_adr_zeilen[0] ) ) {
+							$afk_adr_erst .= ', ' . array_shift( $afk_adr_zeilen );
+						}
+						$afk_adr_haupt = preg_split( '/\s*[,;]\s*|\s+(?=\d{4}\s+\p{L})/u', $afk_adr_erst, -1, PREG_SPLIT_NO_EMPTY );
+						$afk_adr_teile = array_merge( $afk_adr_haupt, $afk_adr_zeilen );
+						$afk_adr_karte = 'https://www.openstreetmap.org/search?query=' . rawurlencode( implode( ', ', $afk_adr_haupt ) );
+						?>
+						<div class="ff-facts__adresse"><dt>Rüsthaus</dt><dd>
+							<address><?php echo implode( '<br>', array_map( 'esc_html', $afk_adr_teile ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></address>
+							<a class="ff-facts__karte" href="<?php echo esc_url( $afk_adr_karte ); ?>" target="_blank" rel="noopener">Auf der Karte zeigen<span class="screen-reader-text"> (öffnet OpenStreetMap)</span> ↗</a>
+						</dd></div>
+					<?php endif; ?>
 				</dl>
 			<?php else : ?>
 				<p class="ff-facts__empty">Profil folgt – Kommandant, Mitglieder und Fahrzeuge werden hier ergänzt.</p>
