@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.10.1
+
+- Große Kachel: Foto füllt die ganze Höhe, kein Leerraum unter dem Text.
+
 ## Neu in 1.10.0
 
 - Berichtskacheln: Bild oben, Text darunter (keine Textfläche mehr auf dem Foto); im hellen Design helle Karten.
