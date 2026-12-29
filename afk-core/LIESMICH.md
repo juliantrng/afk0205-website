@@ -6,6 +6,10 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.17.1
+
+- Werkzeuge → Update-Prüfung: zeigt, was WordPress über Plugin-Updates weiß.
+
 ## Neu in 0.17.0
 
 - Sicherheit: Benutzerliste der REST-Schnittstelle nur für Angemeldete; Sperre nach 5 falschen Passwörtern (15 Min.) mit neutraler Fehlermeldung; Sicherheits-Header; Datei-Editor aus; E-Mail-Adressen auf allen Seiten für Adress-Sammler verschleiert; Besucherzähler gegen Fluten gebremst.

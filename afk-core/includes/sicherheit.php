@@ -183,3 +183,81 @@ add_filter(
 	10,
 	3
 );
+
+/* ---------- Werkzeuge → Update-Prüfung (Diagnose) ---------- */
+
+add_action(
+	'admin_menu',
+	function () {
+		add_management_page( 'Update-Prüfung', 'Update-Prüfung', 'manage_options', 'afk-update-pruefung', 'afk_sich_update_seite' );
+	}
+);
+
+/**
+ * Zeigt, was WordPress über Plugin-Updates weiß, und fragt wordpress.org direkt.
+ */
+function afk_sich_update_seite() {
+	if ( ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	if ( ! function_exists( 'get_plugins' ) ) {
+		require_once ABSPATH . 'wp-admin/includes/plugin.php';
+	}
+	$tr      = get_site_transient( 'update_plugins' );
+	$plugins = get_plugins();
+	$liste   = array();
+	foreach ( $plugins as $datei => $p ) {
+		$liste[ $datei ] = array( 'Version' => $p['Version'] );
+	}
+	$antwort = wp_remote_post(
+		'https://api.wordpress.org/plugins/update-check/1.1/',
+		array(
+			'timeout' => 20,
+			'body'    => array(
+				'plugins'      => wp_json_encode( array( 'plugins' => $plugins, 'active' => get_option( 'active_plugins', array() ) ) ),
+				'translations' => wp_json_encode( array() ),
+				'locale'       => wp_json_encode( array( get_locale() ) ),
+				'all'          => wp_json_encode( true ),
+			),
+		)
+	);
+	echo '<div class="wrap"><h1>Update-Prüfung</h1>';
+	echo '<h2>Gespeicherte Liste</h2><pre style="white-space:pre-wrap">';
+	if ( is_object( $tr ) ) {
+		echo esc_html( 'Zuletzt geprüft: ' . ( empty( $tr->last_checked ) ? '–' : wp_date( 'd.m.Y H:i', $tr->last_checked ) ) . "\n" );
+		echo esc_html( 'Geprüfte Plugins: ' . ( isset( $tr->checked ) ? count( (array) $tr->checked ) : 0 ) . "\n" );
+		echo esc_html( 'Mit Update: ' . implode( ', ', array_keys( (array) ( $tr->response ?? array() ) ) ) . "\n" );
+	} else {
+		echo 'keine';
+	}
+	echo '</pre><h2>Direkte Anfrage an wordpress.org</h2><pre style="white-space:pre-wrap">';
+	if ( is_wp_error( $antwort ) ) {
+		echo esc_html( 'Fehler: ' . $antwort->get_error_message() );
+	} else {
+		$j = json_decode( wp_remote_retrieve_body( $antwort ), true );
+		echo esc_html( 'HTTP ' . wp_remote_retrieve_response_code( $antwort ) . "\n" );
+		foreach ( (array) ( $j['plugins'] ?? array() ) as $datei => $info ) {
+			echo esc_html( $datei . ': ' . ( $plugins[ $datei ]['Version'] ?? '?' ) . ' → ' . ( $info['new_version'] ?? '?' ) . "\n" );
+		}
+	}
+	global $wp_filter;
+	echo '</pre><h2>Filter auf die Update-Liste</h2><pre style="white-space:pre-wrap">';
+	foreach ( array( 'pre_site_transient_update_plugins', 'site_transient_update_plugins', 'pre_set_site_transient_update_plugins', 'http_request_args', 'pre_http_request' ) as $hook ) {
+		if ( empty( $wp_filter[ $hook ] ) ) {
+			continue;
+		}
+		foreach ( $wp_filter[ $hook ]->callbacks as $prio => $cbs ) {
+			foreach ( $cbs as $cb ) {
+				$f = $cb['function'];
+				if ( is_array( $f ) ) {
+					$f = ( is_object( $f[0] ) ? get_class( $f[0] ) : $f[0] ) . '::' . $f[1];
+				} elseif ( $f instanceof Closure ) {
+					$r = new ReflectionFunction( $f );
+					$f = 'Closure ' . str_replace( WP_CONTENT_DIR, '', (string) $r->getFileName() ) . ':' . $r->getStartLine();
+				}
+				echo esc_html( "$hook [$prio] $f\n" );
+			}
+		}
+	}
+	echo '</pre></div>';
+}
