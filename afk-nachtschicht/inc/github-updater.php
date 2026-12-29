@@ -336,8 +336,10 @@ if ( ! class_exists( 'AFK_GitHub_Updater' ) ) {
 				if ( ! is_admin() && ! wp_doing_cron() ) {
 					return $transient; // Im Frontend nichts anlegen.
 				}
+				// last_checked = 0: WordPress soll die Liste bei wordpress.org neu holen. Mit time() glaubte
+				// WordPress, gerade geprüft zu haben, und zeigte Updates anderer Plugins nie an.
 				$transient               = new stdClass();
-				$transient->last_checked = time();
+				$transient->last_checked = 0;
 				$transient->checked      = array();
 				$transient->response     = array();
 				$transient->no_update    = array();

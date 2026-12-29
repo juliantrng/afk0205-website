@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.10.4
+
+- Update-Prüfung: Updates von wordpress.org-Plugins werden wieder angezeigt (Fehler im Updater behoben).
+
 ## Neu in 1.10.3
 
 - Startseite: Feuerwehr-Karten wieder ohne Bild (gleich hoch, 4 Spalten, roter Rand links).
