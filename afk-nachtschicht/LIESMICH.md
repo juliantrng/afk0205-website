@@ -16,6 +16,16 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.10.0
+
+- Berichtskacheln: Bild oben, Text darunter (keine Textfläche mehr auf dem Foto); im hellen Design helle Karten.
+- Berichtstitel (Kacheln, Titelbild, Suche, Termine) in normaler Groß-/Kleinschreibung; Seiten- und Abschnittstitel bleiben in Großbuchstaben.
+- Titelbild auf Handy und Tablet: Foto oben, Textkasten darunter.
+- Hinweisband am Handy höchstens zwei Zeilen, Link als Pfeil.
+- Feuerwehr-Karten auf der Startseite mit Titelbild der Wehr.
+- Zahlenblock: Sobald eine Jahresbilanz auf der Startseite freigegeben ist, zeigt er Feuerwehren, Mitglieder, Alarmierungen und Einsatzstunden des Jahres mit Link zur Bilanz (statt eines zweiten Blocks).
+- Fußzeile: Facebook/Instagram/Telegram des Abschnitts (Customizer → AFK Einstellungen); am Handy Links zweispaltig.
+
 ## Neu in 1.9.1
 
 - Kleine Links (Brotkrumen, Quellenangaben, Kartenlink, Termintitel) mit mindestens 24 px Klickfläche; Textfeld auf Kacheln deckender; E-Mail in der Fußzeile unterstrichen wie die anderen Links.

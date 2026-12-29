@@ -16,6 +16,22 @@ $afk_tg   = get_theme_mod( 'afk_telegram', '' );
 		<div>
 			<a class="site-footer__logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="Zur Startseite"><?php echo afk_ns_logo_img(); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
 			<p class="site-footer__claim">Abschnittsfeuerwehrkommando Millstatt – Radenthein im Bezirk Spittal an der Drau. Freiwillig. Rund um die Uhr.</p>
+			<?php
+			$afk_social = array_filter(
+				array(
+					'Facebook'  => get_theme_mod( 'afk_facebook', '' ),
+					'Instagram' => get_theme_mod( 'afk_instagram', '' ),
+					'Telegram'  => $afk_tg,
+				)
+			);
+			?>
+			<?php if ( $afk_social ) : ?>
+				<ul class="site-footer__social" aria-label="Der Abschnitt in sozialen Medien">
+					<?php foreach ( $afk_social as $afk_n => $afk_u ) : ?>
+						<li><a href="<?php echo esc_url( $afk_u ); ?>" rel="noopener" target="_blank"><?php echo esc_html( $afk_n ); ?> ↗</a></li>
+					<?php endforeach; ?>
+				</ul>
+			<?php endif; ?>
 		</div>
 		<div class="site-footer__cols">
 			<div>

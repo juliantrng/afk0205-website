@@ -19,6 +19,8 @@ function afk_ns_customize( $c ) {
 		'afk_mitglieder'    => array( 'Mitglieder im Abschnitt (Kennzahl)', 'Leer lassen = Summe aus den Feuerwehr-Profilen. Ist auch die leer, wird die Kennzahl ausgeblendet.', 'text', '' ),
 		'afk_mitmachen_url' => array( 'Link „Werde Teil davon“', 'Seite mit Infos zum Mitmachen. Leer = Übersicht der Feuerwehren.', 'url', '' ),
 		'afk_telegram'      => array( 'Telegram-Kanal (Link)', '', 'url', '' ),
+		'afk_facebook'      => array( 'Facebook-Seite des Abschnitts (Link)', 'Erscheint in der Fußzeile.', 'url', '' ),
+		'afk_instagram'     => array( 'Instagram des Abschnitts (Link)', 'Erscheint in der Fußzeile.', 'url', '' ),
 		'afk_email'         => array( 'Kontakt-E-Mail (Fußzeile)', '', 'email', 'info@afk-millstatt-radenthein.at' ),
 		'afk_og_bild'       => array( 'Vorschaubild beim Teilen (Adresse)', 'Wird verwendet, wenn eine Seite kein eigenes Bild hat. Querformat, ca. 1200 × 630 px.', 'url', '' ),
 		'afk_kat_einsatz'   => array( 'Kategorie-Slug Einsätze', 'Nur ändern, wenn die Kategorie anders heißt.', 'text', 'einsaetze' ),

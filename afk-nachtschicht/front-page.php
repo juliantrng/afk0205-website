@@ -101,7 +101,20 @@ if ( $afk_wehren ) {
 	$afk_stats[] = array( count( $afk_wehren ), 'Feuerwehren' );
 	$afk_stats[] = array( count( $afk_gemeinden ), 'Gemeinden im Abschnitt' );
 }
-if ( '' !== $afk_mitglieder ) {
+$afk_bilanz = function_exists( 'afk_bilanz_startseite' ) ? afk_bilanz_startseite() : null;
+if ( $afk_bilanz ) {
+	// Jahresbilanz vorhanden: ein gemeinsamer Zahlenblock statt zwei.
+	$afk_stats = array( array( count( $afk_wehren ), 'Feuerwehren' ) );
+	if ( null !== $afk_bilanz['mitglieder'] ) {
+		$afk_stats[] = array( number_format_i18n( $afk_bilanz['mitglieder'] ), 'Mitglieder' );
+	} elseif ( '' !== $afk_mitglieder ) {
+		$afk_stats[] = array( $afk_mitglieder, 'Mitglieder' );
+	}
+	$afk_stats[] = array( number_format_i18n( $afk_bilanz['alarme'] ), 'Alarmierungen ' . $afk_bilanz['jahr'] );
+	if ( null !== $afk_bilanz['stunden'] ) {
+		$afk_stats[] = array( number_format_i18n( $afk_bilanz['stunden'] ), 'Einsatzstunden ' . $afk_bilanz['jahr'] );
+	}
+} elseif ( '' !== $afk_mitglieder ) {
 	$afk_stats[] = array( $afk_mitglieder, 'Mitglieder – freiwillig im Einsatz' );
 } else {
 	// Solange keine Mitgliederzahlen eingetragen sind: alle Berichte im Archiv seit dem ersten Jahr.
@@ -119,6 +132,10 @@ if ( $afk_stats ) :
 				<div class="stat"><div class="stat__num"><?php echo esc_html( $s[0] ); ?></div><div class="stat__label"><?php echo esc_html( $s[1] ); ?></div></div>
 			<?php endforeach; ?>
 		</div>
+		<?php $afk_bil_url = $afk_bilanz ? afk_ns_seite_mit_vorlage( 'page-jahresbilanz.php' ) : ''; ?>
+		<?php if ( $afk_bil_url ) : ?>
+			<p class="stats__mehr"><a class="more-link" href="<?php echo esc_url( add_query_arg( 'jahr', $afk_bilanz['jahr'], $afk_bil_url ) ); ?>">Jahresbilanz <?php echo esc_html( $afk_bilanz['jahr'] ); ?> ansehen →</a></p>
+		<?php endif; ?>
 	</section>
 <?php endif; ?>
 
@@ -188,8 +205,6 @@ $afk_q = new WP_Query( $afk_args );
 	</div>
 </section>
 
-<?php afk_ns_bilanz_startseite(); ?>
-
 <?php /* ---------- Feuerwehren ---------- */ ?>
 <?php if ( $afk_wehren ) : ?>
 	<section class="band section" id="feuerwehren" aria-labelledby="afk-ff-h">
@@ -207,7 +222,9 @@ $afk_q = new WP_Query( $afk_args );
 				<?php foreach ( $afk_wehren as $w ) : ?>
 					<li>
 						<a class="ff-card" href="<?php echo esc_url( get_term_link( $w['term'] ) ); ?>">
-							<span>
+							<?php $afk_ffb = (int) afk_ns_field( 'afk_titelbild', 'term_' . $w['term']->term_id ); ?>
+							<span class="ff-card__bild" aria-hidden="true"><?php echo $afk_ffb ? afk_ns_bild( $afk_ffb, 'thumbnail', array( 'alt' => '', 'loading' => 'lazy', 'class' => 'ff-card__img' ), false ) : afk_ns_logo_img( 'ff-card__logo' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
+							<span class="ff-card__text">
 								<span class="ff-card__gem"><?php echo esc_html( $w['gemeinde'] ); ?></span>
 								<span class="ff-card__name"><?php echo esc_html( $w['term']->name ); ?></span>
 							</span>

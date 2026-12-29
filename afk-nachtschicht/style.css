@@ -3,7 +3,7 @@ Theme Name:   AFK Nachtschicht
 Theme URI:    https://www.afk-millstatt-radenthein.at/
 Author:       AFK Millstatt – Radenthein, Öffentlichkeitsarbeit
 Description:  Dunkles Theme für das Abschnittsfeuerwehrkommando Millstatt – Radenthein. Arbeitet mit dem Plugin „AFK Core“ zusammen (Feuerwehren, Aufmacher, Hinweisband, Alarmierungen, Sicherheitstipps). Schriften lokal eingebunden, keine externen Dienste.
-Version:      1.9.1
+Version:      1.10.0
 Requires at least: 6.3
 Requires PHP: 7.4
 License:      GPL-2.0-or-later
@@ -774,7 +774,7 @@ html[data-farbe="hell"] {
 	--c-entry: #23211E;
 	--c-fokus: #0B57D0;
 }
-html[data-farbe="hell"] :is(.site-header, .site-footer, .hero, .ticker, .cta-band, .tile, .lb) {
+html[data-farbe="hell"] :is(.site-header, .site-footer, .hero, .ticker, .cta-band, .lb) {
 	--c-bg: #0E0F11;
 	--c-surface: #17191C;
 	--c-surface-2: #23262A;
@@ -821,3 +821,74 @@ img.bild--ganz { object-fit: contain !important; }
 .crumbs a, .ticker__quelle a, .ff-facts__karte, .termin__title, .quelle a, .page-head__desc a { display: inline-block; min-height: 24px; padding-block: 2px; }
 .termin__title { display: block; }
 .site-footer__mail { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .25); text-underline-offset: 4px; }
+
+/* =====================================================================
+   1.10 – Design-Überarbeitung
+   =================================================================== */
+
+/* Kacheln: Bild oben, Text darunter */
+.bento, .tiles { grid-auto-rows: auto; align-items: stretch; }
+.tile { display: flex; flex-direction: column; background: var(--c-surface); border: 1px solid var(--c-line); color: var(--c-text); }
+.tile:hover { color: var(--c-strong); border-color: var(--c-line-2); }
+.tile__media { position: relative; display: block; flex: none; aspect-ratio: 16 / 10; overflow: hidden; background: var(--c-surface-2); }
+.tile__body { position: static; flex: 1 1 auto; padding: 16px 18px 20px; background: none; }
+.tile__title { text-transform: none; font-weight: 600; font-size: 21px; line-height: 1.22; }
+.tile:hover .tile__title { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.bento .tile:first-child .tile__media { flex: 1 1 auto; aspect-ratio: auto; min-height: 280px; }
+.bento .tile:first-child .tile__title { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.15; }
+.bento .tile:first-child .tile__body { padding: 22px 26px 26px; }
+.tile--noimg .tile__body { position: static; padding-top: 40px; display: flex; flex-direction: column; justify-content: flex-end; }
+@media (max-width: 700px) {
+	.bento .tile:first-child { grid-row: auto; }
+	.bento .tile:first-child .tile__media { flex: none; aspect-ratio: 16 / 10; min-height: 0; }
+	.bento .tile:first-child .tile__title { font-size: 26px; }
+}
+
+/* Berichtstitel in normaler Schreibung (Seiten- und Abschnittstitel bleiben in Großbuchstaben) */
+.hero--post .hero__title, .hero--start .hero__title { text-transform: none; line-height: 1.1; }
+.search-hit__title, .termin__title { text-transform: none; }
+
+/* Hinweisband am Handy kompakt: höchstens zwei Zeilen, Link als Pfeil */
+@media (max-width: 600px) {
+	body .afk-hinweis__inner { flex-wrap: nowrap; align-items: center; padding: 8px 8px 8px 16px; gap: 8px; }
+	body .afk-hinweis__text { order: 0; flex: 1 1 auto; font-size: 14px; line-height: 1.35; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+	body .afk-hinweis__link { order: 1; font-size: 0; width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border-radius: 6px; }
+	body .afk-hinweis__link::after { content: "→"; font-size: 22px; font-weight: 700; }
+	body .afk-hinweis__close { order: 2; margin: 0; width: 40px; height: 40px; }
+}
+
+/* Titelbild auf Handy und Tablet: Bild oben, Text darunter */
+@media (max-width: 900px) {
+	.hero:not(.hero--noimg) { display: block; min-height: 0; background: var(--c-bg); }
+	.hero:not(.hero--noimg) .hero__img { position: relative; display: block; height: auto; aspect-ratio: 16 / 9; opacity: 1; }
+	.hero:not(.hero--noimg) .bild-fuell { display: none; }
+	.hero:not(.hero--noimg) .hero__img.bild--ganz { object-fit: cover !important; object-position: 50% 25% !important; opacity: 1; }
+	.hero:not(.hero--noimg) .hero__inner { padding-top: 0; padding-bottom: 28px; margin-top: -32px; }
+	.hero:not(.hero--noimg) .hero__box { background: var(--c-surface); }
+}
+@media (max-width: 600px) {
+	.hero:not(.hero--noimg) .hero__img { aspect-ratio: 4 / 3; }
+	.hero:not(.hero--noimg) .hero__inner { margin-top: -20px; padding-bottom: 20px; }
+}
+
+/* Feuerwehr-Karten mit Bild */
+.ff-card { justify-content: flex-start; padding: 12px 16px 12px 12px; }
+.ff-card__bild { flex: none; width: 56px; height: 56px; border-radius: 4px; overflow: hidden; background: var(--c-surface-2); display: flex; align-items: center; justify-content: center; }
+.ff-card__bild img, .ff-card__img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ff-card__bild img.ff-card__logo { width: 86%; height: auto; object-fit: contain; }
+.ff-card__text { flex: 1 1 auto; min-width: 0; }
+.ff-card > svg { flex: none; margin-left: auto; }
+
+/* Zahlenblock: Link zur Jahresbilanz */
+.stats__mehr { margin: 14px 0 0; text-align: right; }
+
+/* Fußzeile: Social-Links, am Handy kompakt */
+.site-footer__social { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.site-footer__social a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; color: #FFFFFF; font-weight: 600; font-size: 15px; }
+.site-footer__social a:hover { border-color: var(--c-akzent); color: var(--c-akzent); }
+@media (max-width: 600px) {
+	.footer-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; font-size: 15px; }
+	.footer-nav a { padding: 6px 0; }
+	.site-footer__cols { gap: 20px; }
+}
+.ff-card__bild:has(.ff-card__logo) { background: #17191C; }
