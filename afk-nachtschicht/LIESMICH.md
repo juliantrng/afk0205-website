@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.8.1
+
+- Titelbild auf Seiten im Format 21:9 (höchstens 42 % der Bildschirmhöhe), doppelte Linie im Handy-Menü entfernt.
+
 ## Neu in 1.8.0
 
 - Seiten, Termine, Alarmierungen und Termin-Detail mit Seitenleiste: Links im selben Menübereich, Notrufnummern, „Werde Teil davon“. Kein leerer Platz mehr rechts.

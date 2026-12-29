@@ -3,7 +3,7 @@ Theme Name:   AFK Nachtschicht
 Theme URI:    https://www.afk-millstatt-radenthein.at/
 Author:       AFK Millstatt – Radenthein, Öffentlichkeitsarbeit
 Description:  Dunkles Theme für das Abschnittsfeuerwehrkommando Millstatt – Radenthein. Arbeitet mit dem Plugin „AFK Core“ zusammen (Feuerwehren, Aufmacher, Hinweisband, Alarmierungen, Sicherheitstipps). Schriften lokal eingebunden, keine externen Dienste.
-Version:      1.8.0
+Version:      1.8.1
 Requires at least: 6.3
 Requires PHP: 7.4
 License:      GPL-2.0-or-later
@@ -752,7 +752,7 @@ img.lb-ausloeser:focus-visible { outline: 3px solid var(--c-fokus); outline-offs
 }
 
 /* Große Bilder: Text darunter muss sichtbar bleiben */
-.page-figure img, .page-layout__main .entry > figure.wp-block-image:first-child img, .page-layout__main .entry > .wp-block-image:first-child img { width: 100%; height: auto; max-height: min(52vh, 480px); object-fit: cover; }
+.page-figure img, .page-layout__main .entry > figure.wp-block-image:first-child img, .page-layout__main .entry > .wp-block-image:first-child img { width: 100%; height: auto; aspect-ratio: 21 / 9; max-height: 42vh; object-fit: cover; }
 .post-layout__main .entry > figure.wp-block-image img, .post-layout__main .entry > .wp-block-image img, .post-layout__main .entry > p > img:only-child { width: auto; max-width: 100%; max-height: 78vh; object-fit: contain; }
 
 /* =====================================================================
@@ -802,5 +802,5 @@ html[data-farbe="hell"] .farbe-knopf__mond { display: inline-flex; }
 .nav__farbe button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 14px 0; border: 0; background: transparent; color: #FFFFFF; font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; text-align: left; }
 @media (max-width: 600px) {
 	.nav__actions .farbe-knopf { display: none; }
-	.nav__farbe { display: block; margin-top: 8px; border-top: 1px solid var(--c-line); }
+	.nav__farbe { display: block; }
 }
