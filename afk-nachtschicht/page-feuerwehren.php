@@ -45,7 +45,7 @@ while ( have_posts() ) :
 						?>
 						<a class="ff-profile" href="<?php echo esc_url( get_term_link( $t ) ); ?>">
 							<?php if ( $afk_bild ) : ?>
-								<?php echo wp_get_attachment_image( $afk_bild, 'afk-tile', false, array( 'class' => 'ff-profile__img', 'alt' => '', 'loading' => 'lazy' ) ); ?>
+								<?php echo afk_ns_bild( $afk_bild, 'medium_large', array( 'class' => 'ff-profile__img', 'alt' => '', 'loading' => 'lazy' ), false ); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 							<?php else : ?>
 								<span class="ff-profile__noimg" aria-hidden="true"><?php echo afk_ns_logo_img(); // phpcs:ignore WordPress.Security.EscapeOutput ?></span>
 							<?php endif; ?>

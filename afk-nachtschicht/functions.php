@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_NS_VERSION', '1.8.3' );
+define( 'AFK_NS_VERSION', '1.9.0' );
 define( 'AFK_NS_DIR', get_template_directory() );
 define( 'AFK_NS_URL', get_template_directory_uri() );
 
@@ -17,6 +17,7 @@ require_once AFK_NS_DIR . '/inc/query.php';
 require_once AFK_NS_DIR . '/inc/meta.php';
 require_once AFK_NS_DIR . '/inc/jahresbilanz.php';
 require_once AFK_NS_DIR . '/inc/seiten.php';
+require_once AFK_NS_DIR . '/inc/bilder.php';
 require_once AFK_NS_DIR . '/inc/github-updater.php';
 require_once AFK_NS_DIR . '/inc/login.php';
 

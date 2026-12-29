@@ -44,7 +44,7 @@ $afk_gemeinde = $afk_ist_wehr ? get_term( $afk_term->parent, 'feuerwehr' ) : nul
 <section class="hero hero--ff<?php echo $afk_bild_id ? '' : ' hero--noimg'; ?>">
 	<?php
 	if ( $afk_bild_id ) {
-		echo wp_get_attachment_image( $afk_bild_id, 'afk-hero', false, array( 'class' => 'hero__img', 'alt' => 'Foto der ' . $afk_term->name, 'fetchpriority' => 'high' ) );
+		echo afk_ns_bild( $afk_bild_id, 'afk-hero', array( 'class' => 'hero__img', 'alt' => 'Foto der ' . $afk_term->name, 'fetchpriority' => 'high' ) );
 	}
 	?>
 	<div class="wrap hero__inner">

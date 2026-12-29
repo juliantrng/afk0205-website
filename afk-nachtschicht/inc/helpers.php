@@ -317,7 +317,7 @@ function afk_ns_kachel( $post_id, $gross = false ) {
 	<a class="tile<?php echo $hat_bild ? '' : ' tile--noimg'; ?>" href="<?php echo esc_url( get_permalink( $post_id ) ); ?>">
 		<?php
 		if ( $hat_bild ) {
-			echo get_the_post_thumbnail( $post_id, $gross ? 'large' : 'afk-tile', array( 'class' => 'tile__img', 'alt' => '', 'loading' => 'lazy', 'sizes' => $gross ? '(max-width: 700px) 100vw, 640px' : '(max-width: 700px) 100vw, 320px' ) );
+			echo afk_ns_bild( get_post_thumbnail_id( $post_id ), $gross ? 'large' : 'medium_large', array( 'class' => 'tile__img', 'alt' => '', 'loading' => 'lazy', 'sizes' => $gross ? '(max-width: 700px) 100vw, 640px' : '(max-width: 700px) 100vw, 320px' ) );
 		}
 		?>
 		<span class="tile__body">

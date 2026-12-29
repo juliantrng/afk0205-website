@@ -30,7 +30,7 @@ while ( have_posts() ) :
 	<section class="hero hero--post<?php echo $afk_hat_bild ? '' : ' hero--noimg'; ?>">
 		<?php
 		if ( has_post_thumbnail() ) {
-			the_post_thumbnail( 'afk-hero', array( 'class' => 'hero__img', 'alt' => '', 'fetchpriority' => 'high', 'loading' => 'eager' ) );
+			echo afk_ns_bild( get_post_thumbnail_id(), 'afk-hero', array( 'class' => 'hero__img', 'alt' => '', 'fetchpriority' => 'high', 'loading' => 'eager' ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		}
 		?>
 		<div class="wrap hero__inner">

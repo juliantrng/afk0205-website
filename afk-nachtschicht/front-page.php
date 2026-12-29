@@ -21,7 +21,7 @@ if ( $afk_auf_id ) :
 	<section class="hero hero--start" aria-label="Aktueller Bericht">
 		<?php
 		if ( has_post_thumbnail( $afk_auf_id ) ) {
-			echo get_the_post_thumbnail( $afk_auf_id, 'afk-hero', array( 'class' => 'hero__img', 'alt' => '', 'fetchpriority' => 'high', 'loading' => 'eager' ) );
+			echo afk_ns_bild( get_post_thumbnail_id( $afk_auf_id ), 'afk-hero', array( 'class' => 'hero__img', 'alt' => '', 'fetchpriority' => 'high', 'loading' => 'eager' ) );
 		}
 		?>
 		<div class="wrap hero__inner">

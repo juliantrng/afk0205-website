@@ -23,7 +23,7 @@ while ( have_posts() ) :
 	<div class="wrap page-layout">
 		<div class="page-layout__main">
 		<?php if ( has_post_thumbnail() ) : ?>
-			<figure class="page-figure"><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?></figure>
+			<figure class="page-figure"><?php echo afk_ns_bild( get_post_thumbnail_id(), 'large', array( 'alt' => '' ) ); // phpcs:ignore WordPress.Security.EscapeOutput ?></figure>
 		<?php endif; ?>
 		<div class="entry"><?php the_content(); ?></div>
 		<?php
