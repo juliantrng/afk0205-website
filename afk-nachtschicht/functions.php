@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_NS_VERSION', '1.8.1' );
+define( 'AFK_NS_VERSION', '1.8.2' );
 define( 'AFK_NS_DIR', get_template_directory() );
 define( 'AFK_NS_URL', get_template_directory_uri() );
 
@@ -83,8 +83,8 @@ function afk_ns_head() {
 	foreach ( array( 'oswald.woff2', 'source-sans-3.woff2' ) as $f ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( AFK_NS_URL . '/assets/fonts/' . $f ) );
 	}
-	// Helles Design vor dem ersten Zeichnen setzen (kein Aufblitzen).
-	echo "<script>document.documentElement.className+=' js';try{if(localStorage.getItem('afk-farbe')==='hell'){document.documentElement.setAttribute('data-farbe','hell');}}catch(e){}</script>\n";
+	// Design vor dem ersten Zeichnen setzen (kein Aufblitzen): eigene Wahl, sonst Einstellung des Geräts.
+	echo "<script>document.documentElement.className+=' js';(function(){var f=null;try{f=localStorage.getItem('afk-farbe');}catch(e){}if(f==='hell'||(!f&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.setAttribute('data-farbe','hell');}})();</script>\n";
 	echo '<meta name="theme-color" content="#0E0F11">' . "\n";
 }
 add_action( 'wp_head', 'afk_ns_head', 1 );

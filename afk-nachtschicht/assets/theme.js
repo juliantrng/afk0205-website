@@ -124,10 +124,14 @@
 		});
 	});
 
-	// Helles / dunkles Design umschalten und merken.
+	// Helles / dunkles Design: ohne eigene Wahl folgt die Seite dem Gerät,
+	// nach einem Klick gilt die gemerkte Wahl („hell“ oder „dunkel“).
 	var farbKnoepfe = document.querySelectorAll('[data-farbe-toggle]');
+	var root = document.documentElement;
+	function gemerkt() { try { return localStorage.getItem('afk-farbe'); } catch (e) { return null; } }
+	function setzeFarbe(hell) { if (hell) { root.setAttribute('data-farbe', 'hell'); } else { root.removeAttribute('data-farbe'); } }
 	function farbeZeigen() {
-		var hell = document.documentElement.getAttribute('data-farbe') === 'hell';
+		var hell = root.getAttribute('data-farbe') === 'hell';
 		var meta = document.querySelector('meta[name="theme-color"]');
 		if (meta) { meta.setAttribute('content', hell ? '#F5F4F0' : '#0E0F11'); }
 		farbKnoepfe.forEach(function (b) {
@@ -139,11 +143,16 @@
 	}
 	farbKnoepfe.forEach(function (b) {
 		b.addEventListener('click', function () {
-			var hell = document.documentElement.getAttribute('data-farbe') !== 'hell';
-			if (hell) { document.documentElement.setAttribute('data-farbe', 'hell'); } else { document.documentElement.removeAttribute('data-farbe'); }
-			try { if (hell) { localStorage.setItem('afk-farbe', 'hell'); } else { localStorage.removeItem('afk-farbe'); } } catch (e) {}
+			var hell = root.getAttribute('data-farbe') !== 'hell';
+			setzeFarbe(hell);
+			try { localStorage.setItem('afk-farbe', hell ? 'hell' : 'dunkel'); } catch (e) {}
 			farbeZeigen();
 		});
 	});
+	if (window.matchMedia) {
+		var mq = window.matchMedia('(prefers-color-scheme: light)');
+		var folgen = function () { if (!gemerkt()) { setzeFarbe(mq.matches); farbeZeigen(); } };
+		if (mq.addEventListener) { mq.addEventListener('change', folgen); } else if (mq.addListener) { mq.addListener(folgen); }
+	}
 	farbeZeigen();
 })();

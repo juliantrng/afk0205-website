@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.8.2
+
+- Helles oder dunkles Design richtet sich ohne eigene Wahl nach der Einstellung des Geräts (auch beim Umstellen während des Besuchs). Ein Klick auf Sonne/Mond merkt sich die eigene Wahl.
+
 ## Neu in 1.8.1
 
 - Titelbild auf Seiten im Format 21:9 (höchstens 42 % der Bildschirmhöhe), doppelte Linie im Handy-Menü entfernt.
