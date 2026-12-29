@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       AFK Core
  * Description:       Datenstruktur und Bausteine für die Website des Abschnittsfeuerwehrkommandos Millstatt – Radenthein: Taxonomie „Feuerwehr“, ACF-Felder, Aufmacher, Hinweisband, Sicherheitstipps, Alarmierungen (KLFV), Datenschutz-Helfer, Mail-Eingang für Berichte.
- * Version:           0.18.2
+ * Version:           0.18.3
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            AFK Millstatt – Radenthein
@@ -13,7 +13,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_CORE_VERSION', '0.18.2' );
+define( 'AFK_CORE_VERSION', '0.18.3' );
 
 // PHP-Warnungen nie öffentlich anzeigen (verraten Pfade und stören JSON-Antworten).
 if ( ! ( defined( 'WP_DEBUG' ) && WP_DEBUG ) ) {

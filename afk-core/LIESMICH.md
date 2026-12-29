@@ -6,6 +6,10 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.18.3
+
+- Aufräumen: weitere Reste (Cookie Notice, Login No Captcha, Responsive Lightbox, miniOrange, Members-Einstellungen u. a.).
+
 ## Neu in 0.18.2
 
 - Aufräumen: auch Reste von miniOrange OAuth, WP OAuth Server, PublishPress Authors, Copy-Delete-Posts, Smush sowie zwischengespeicherte Daten entfernter Plugins.
