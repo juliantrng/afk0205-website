@@ -35,11 +35,11 @@ while ( have_posts() ) :
 	afk_ns_seitenkopf(
 		get_the_title(),
 		'Abschnitt Millstatt – Radenthein',
-		has_excerpt() ? get_the_excerpt() : 'Feste, Bewerbe und öffentliche Übungen der Feuerwehren im Abschnitt – zum Vorbeischauen und Mitfeiern.',
-		true
+		has_excerpt() ? get_the_excerpt() : 'Feste, Bewerbe und öffentliche Übungen der Feuerwehren im Abschnitt – zum Vorbeischauen und Mitfeiern.'
 	);
 	?>
-	<div class="wrap wrap--narrow page-body">
+	<div class="wrap page-layout">
+		<div class="page-layout__main">
 		<?php if ( trim( get_the_content() ) ) : ?>
 			<div class="entry termine-intro"><?php the_content(); ?></div>
 		<?php endif; ?>
@@ -119,6 +119,8 @@ while ( have_posts() ) :
 				</div>
 			</aside>
 		<?php endif; ?>
+		</div>
+		<?php afk_ns_seiten_aside(); ?>
 	</div>
 <?php endwhile; ?>
 

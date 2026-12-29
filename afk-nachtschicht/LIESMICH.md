@@ -16,6 +16,13 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.8.0
+
+- Seiten, Termine, Alarmierungen und Termin-Detail mit Seitenleiste: Links im selben Menübereich, Notrufnummern, „Werde Teil davon“. Kein leerer Platz mehr rechts.
+- Große Bilder: Titelbild und erstes Bild einer Seite höchstens halbe Bildschirmhöhe (zugeschnitten), Bilder in Berichten höchstens 78 % der Bildschirmhöhe – der Text darunter bleibt sichtbar.
+- Helles Design zum Umschalten (Sonne/Mond im Kopf, am Handy im Menü); die Wahl wird im Browser gemerkt. Kopf, Fuß, rote Bänder und Bildkacheln bleiben dunkel.
+- Fahrzeug-Seitenvorlage wieder entfernt.
+
 ## Neu in 1.7.1
 
 - Fahrzeuge: Art beim einzelnen Fahrzeug in der Einzahl.

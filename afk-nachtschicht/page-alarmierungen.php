@@ -23,11 +23,11 @@ while ( have_posts() ) :
 	afk_ns_seitenkopf(
 		get_the_title(),
 		'Live vom Landesfeuerwehrverband',
-		has_excerpt() ? get_the_excerpt() : 'Alarmierungen der Feuerwehren im Abschnitt aus den letzten ' . (int) $afk_cfg['tage'] . ' Tagen. Ausführliche Berichte folgen, sobald der Einsatz abgeschlossen ist.',
-		true
+		has_excerpt() ? get_the_excerpt() : 'Alarmierungen der Feuerwehren im Abschnitt aus den letzten ' . (int) $afk_cfg['tage'] . ' Tagen. Ausführliche Berichte folgen, sobald der Einsatz abgeschlossen ist.'
 	);
 	?>
-	<div class="wrap wrap--narrow page-body">
+	<div class="wrap page-layout">
+		<div class="page-layout__main">
 		<?php if ( trim( get_the_content() ) ) : ?>
 			<div class="entry" style="margin-bottom:32px"><?php the_content(); ?></div>
 		<?php endif; ?>
@@ -62,6 +62,8 @@ while ( have_posts() ) :
 			<?php endif; ?>
 			<?php afk_ns_alarm_quelle(); ?>
 		<?php endif; ?>
+		</div>
+		<?php afk_ns_seiten_aside(); ?>
 	</div>
 <?php endwhile; ?>
 

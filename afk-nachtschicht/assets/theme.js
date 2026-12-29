@@ -123,4 +123,27 @@
 			}
 		});
 	});
+
+	// Helles / dunkles Design umschalten und merken.
+	var farbKnoepfe = document.querySelectorAll('[data-farbe-toggle]');
+	function farbeZeigen() {
+		var hell = document.documentElement.getAttribute('data-farbe') === 'hell';
+		var meta = document.querySelector('meta[name="theme-color"]');
+		if (meta) { meta.setAttribute('content', hell ? '#F5F4F0' : '#0E0F11'); }
+		farbKnoepfe.forEach(function (b) {
+			b.setAttribute('aria-pressed', hell ? 'true' : 'false');
+			var text = hell ? 'Dunkles Design' : 'Helles Design';
+			var t = b.querySelector('.farbe-knopf__text');
+			if (t) { t.textContent = text; } else { b.setAttribute('aria-label', text); b.title = text; }
+		});
+	}
+	farbKnoepfe.forEach(function (b) {
+		b.addEventListener('click', function () {
+			var hell = document.documentElement.getAttribute('data-farbe') !== 'hell';
+			if (hell) { document.documentElement.setAttribute('data-farbe', 'hell'); } else { document.documentElement.removeAttribute('data-farbe'); }
+			try { if (hell) { localStorage.setItem('afk-farbe', 'hell'); } else { localStorage.removeItem('afk-farbe'); } } catch (e) {}
+			farbeZeigen();
+		});
+	});
+	farbeZeigen();
 })();

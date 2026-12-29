@@ -18,9 +18,10 @@ while ( have_posts() ) :
 		$afk_parent  = wp_get_post_parent_id( get_the_ID() );
 		$afk_eyebrow = '<a href="' . esc_url( get_permalink( $afk_parent ) ) . '">' . esc_html( get_the_title( $afk_parent ) ) . '</a>';
 	}
-	afk_ns_seitenkopf( get_the_title(), $afk_eyebrow, has_excerpt() ? get_the_excerpt() : '', true );
+	afk_ns_seitenkopf( get_the_title(), $afk_eyebrow, has_excerpt() ? get_the_excerpt() : '' );
 	?>
-	<div class="wrap wrap--narrow page-body">
+	<div class="wrap page-layout">
+		<div class="page-layout__main">
 		<?php if ( has_post_thumbnail() ) : ?>
 			<figure class="page-figure"><?php the_post_thumbnail( 'large', array( 'alt' => '' ) ); ?></figure>
 		<?php endif; ?>
@@ -36,6 +37,8 @@ while ( have_posts() ) :
 		<?php if ( $afk_tipp ) : ?>
 			<p class="more-row"><a class="more-link" href="<?php echo esc_url( get_post_type_archive_link( 'afk_tipp' ) ); ?>">← Alle Sicherheitstipps</a></p>
 		<?php endif; ?>
+		</div>
+		<?php afk_ns_seiten_aside(); ?>
 	</div>
 <?php endwhile; ?>
 

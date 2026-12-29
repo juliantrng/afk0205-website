@@ -37,6 +37,7 @@ defined( 'ABSPATH' ) || exit;
 			?>
 			<div class="nav__actions">
 				<a class="icon-btn" href="<?php echo esc_url( home_url( '/?s=' ) ); ?>" aria-label="Suche öffnen"><?php echo afk_ns_icon( 'search' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
+				<?php echo afk_ns_farbe_knopf(); // phpcs:ignore WordPress.Security.EscapeOutput ?>
 				<a class="notruf-btn" href="tel:122"><?php echo afk_ns_icon( 'phone', 16 ); // phpcs:ignore WordPress.Security.EscapeOutput ?><span><span class="notruf-btn__label">Notruf&nbsp;</span>122</span></a>
 				<button class="icon-btn nav-toggle" type="button" aria-controls="afk-menu" aria-expanded="false" aria-label="Menü öffnen"><span class="nav-toggle__auf"><?php echo afk_ns_icon( 'menu' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span><span class="nav-toggle__zu"><?php echo afk_ns_icon( 'close' ); // phpcs:ignore WordPress.Security.EscapeOutput ?></span></button>
 			</div>

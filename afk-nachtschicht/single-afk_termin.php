@@ -30,7 +30,8 @@ while ( have_posts() ) :
 		</div>
 	</header>
 
-	<div class="wrap wrap--narrow page-body">
+	<div class="wrap page-layout">
+		<div class="page-layout__main">
 		<dl class="termin-fakten">
 			<?php if ( $afk_d['start'] ) : ?>
 				<div class="termin-fakten__zeile">
@@ -89,6 +90,8 @@ while ( have_posts() ) :
 				</ul>
 			</section>
 		<?php endif; ?>
+		</div>
+		<?php afk_ns_seiten_aside(); ?>
 	</div>
 <?php endwhile; ?>
 

@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_NS_VERSION', '1.7.1' );
+define( 'AFK_NS_VERSION', '1.8.0' );
 define( 'AFK_NS_DIR', get_template_directory() );
 define( 'AFK_NS_URL', get_template_directory_uri() );
 
@@ -16,7 +16,7 @@ require_once AFK_NS_DIR . '/inc/customizer.php';
 require_once AFK_NS_DIR . '/inc/query.php';
 require_once AFK_NS_DIR . '/inc/meta.php';
 require_once AFK_NS_DIR . '/inc/jahresbilanz.php';
-require_once AFK_NS_DIR . '/inc/fahrzeuge.php';
+require_once AFK_NS_DIR . '/inc/seiten.php';
 require_once AFK_NS_DIR . '/inc/github-updater.php';
 require_once AFK_NS_DIR . '/inc/login.php';
 
@@ -83,7 +83,8 @@ function afk_ns_head() {
 	foreach ( array( 'oswald.woff2', 'source-sans-3.woff2' ) as $f ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( AFK_NS_URL . '/assets/fonts/' . $f ) );
 	}
-	echo "<script>document.documentElement.className+=' js';</script>\n";
+	// Helles Design vor dem ersten Zeichnen setzen (kein Aufblitzen).
+	echo "<script>document.documentElement.className+=' js';try{if(localStorage.getItem('afk-farbe')==='hell'){document.documentElement.setAttribute('data-farbe','hell');}}catch(e){}</script>\n";
 	echo '<meta name="theme-color" content="#0E0F11">' . "\n";
 }
 add_action( 'wp_head', 'afk_ns_head', 1 );
