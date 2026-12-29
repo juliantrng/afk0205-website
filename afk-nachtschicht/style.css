@@ -3,7 +3,7 @@ Theme Name:   AFK Nachtschicht
 Theme URI:    https://www.afk-millstatt-radenthein.at/
 Author:       AFK Millstatt – Radenthein, Öffentlichkeitsarbeit
 Description:  Dunkles Theme für das Abschnittsfeuerwehrkommando Millstatt – Radenthein. Arbeitet mit dem Plugin „AFK Core“ zusammen (Feuerwehren, Aufmacher, Hinweisband, Alarmierungen, Sicherheitstipps). Schriften lokal eingebunden, keine externen Dienste.
-Version:      1.4.11
+Version:      1.5.0
 Requires at least: 6.3
 Requires PHP: 7.4
 License:      GPL-2.0-or-later
@@ -123,7 +123,20 @@ button, input, select, textarea { font: inherit; }
 .nav__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 26px; }
 .nav__list a { display: block; padding: 10px 0; color: #FFFFFF; font-weight: 600; font-size: 16px; letter-spacing: .02em; border-bottom: 3px solid transparent; }
 .nav__list a:hover, .nav__list .current-menu-item > a, .nav__list .current-menu-ancestor > a, .nav__list .current_page_item > a { border-bottom-color: var(--c-yellow); color: #FFFFFF; }
-.nav__list .sub-menu { display: none; }
+/* Untermenüs: am PC als Aufklapper unter dem Menüpunkt, am Handy als aufklappbarer Abschnitt */
+.nav__list > li { position: relative; }
+.nav__list .menu-item-has-children { display: flex; align-items: center; gap: 2px; }
+.sub-toggle { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--c-text-2); cursor: pointer; }
+.sub-toggle svg { transform: rotate(90deg); transition: transform .15s; }
+.sub-toggle:hover, .sub-toggle:focus-visible { color: #FFFFFF; }
+.is-sub-open > .sub-toggle svg { transform: rotate(-90deg); }
+.nav__list .sub-menu { display: none; list-style: none; margin: 0; padding: 8px 0; }
+@media (min-width: 1041px) {
+	.nav__list .sub-menu { position: absolute; left: -16px; top: 100%; min-width: 240px; background: var(--c-surface); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 16px 32px rgba(0, 0, 0, .45); z-index: 30; }
+	.nav__list .menu-item-has-children:hover > .sub-menu, .nav__list .menu-item-has-children:focus-within > .sub-menu, .nav__list .is-sub-open > .sub-menu { display: block; }
+	.nav__list .sub-menu a { padding: 10px 16px; border-bottom: 0; font-size: 15px; white-space: nowrap; }
+	.nav__list .sub-menu a:hover, .nav__list .sub-menu .current-menu-item > a { background: rgba(255, 255, 255, .06); color: var(--c-yellow); }
+}
 .nav__actions { display: flex; gap: 10px; align-items: center; }
 .icon-btn { width: 44px; height: 44px; flex: none; display: inline-flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .3); border-radius: 999px; background: transparent; color: #FFFFFF; cursor: pointer; padding: 0; }
 .icon-btn:hover { border-color: #FFFFFF; color: #FFFFFF; }
@@ -139,6 +152,11 @@ button, input, select, textarea { font: inherit; }
 	.nav.is-open .nav__list { display: flex; }
 	.nav__list a { padding: 14px 0; border-bottom: 1px solid var(--c-line); font-size: 18px; }
 	.nav__list li:last-child a { border-bottom: 0; }
+	.nav__list .menu-item-has-children { flex-wrap: wrap; border-bottom: 1px solid var(--c-line); }
+	.nav__list .menu-item-has-children > a { flex: 1; border-bottom: 0; }
+	.sub-toggle { width: 44px; height: 44px; }
+	.nav__list .is-sub-open > .sub-menu { display: block; flex-basis: 100%; padding: 0 0 8px 16px; }
+	.nav__list .sub-menu a { padding: 10px 0; border-bottom: 0; font-size: 16px; color: var(--c-text-2); }
 }
 @media (max-width: 600px) {
 	.site-header__inner { min-height: 76px; gap: 12px; }
@@ -447,10 +465,11 @@ a.ticker__item:hover .ticker__text { text-decoration: underline; }
 .site-footer__claim { margin: 14px 0 0; max-width: 360px; font-size: 15px; color: var(--c-muted); line-height: 1.5; }
 .site-footer__cols { display: flex; flex-wrap: wrap; gap: 24px 56px; }
 .site-footer__h { margin: 0 0 12px; font-size: var(--label-size); font-weight: 700; letter-spacing: var(--label-track); text-transform: uppercase; color: var(--c-muted); }
-.footer-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 16px; line-height: 1.4; }
+.footer-nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 17px; line-height: 1.4; }
+.footer-nav a { display: inline-block; padding: 4px 0; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .25); text-underline-offset: 4px; }
 .site-footer__mail { font-size: 16px; line-height: 1.4; }
-.footer-nav a, .site-footer__mail { color: var(--c-text-2); }
-.footer-nav a:hover, .site-footer__mail:hover { color: #FFFFFF; }
+.footer-nav a, .site-footer__mail { color: #FFFFFF; }
+.footer-nav a:hover, .site-footer__mail:hover { color: var(--c-yellow); text-decoration-color: currentColor; }
 .site-footer__copy { margin: 0; padding: 20px 0 28px; border-top: 1px solid #1F2124; font-size: 14px; line-height: 1.5; color: var(--c-muted); }
 
 /* =====================================================================

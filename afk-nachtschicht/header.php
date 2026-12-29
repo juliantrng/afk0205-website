@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
 					'container'      => false,
 					'menu_class'     => 'nav__list',
 					'menu_id'        => 'afk-menu',
-					'depth'          => 1,
+					'depth'          => 2,
 					'fallback_cb'    => 'afk_ns_menu_fallback',
 				)
 			);

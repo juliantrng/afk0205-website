@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_NS_VERSION', '1.4.11' );
+define( 'AFK_NS_VERSION', '1.5.0' );
 define( 'AFK_NS_DIR', get_template_directory() );
 define( 'AFK_NS_URL', get_template_directory_uri() );
 
@@ -209,3 +209,20 @@ add_filter( 'the_seo_framework_title_from_generation', 'afk_ns_404_titel_tsf', 1
 function afk_ns_404_titel_tsf( $title ) {
 	return is_404() ? 'Seite nicht gefunden' : $title;
 }
+
+/**
+ * Hauptmenü: Knopf zum Auf- und Zuklappen hinter Menüpunkten mit Untermenü.
+ *
+ * @param string   $out   HTML des Menüpunkts.
+ * @param WP_Post  $item  Menüpunkt.
+ * @param int      $depth Ebene.
+ * @param stdClass $args  Argumente.
+ * @return string
+ */
+function afk_ns_untermenue_knopf( $out, $item, $depth, $args ) {
+	if ( 0 === $depth && isset( $args->theme_location ) && 'primary' === $args->theme_location && in_array( 'menu-item-has-children', (array) $item->classes, true ) ) {
+		$out .= '<button class="sub-toggle" type="button" aria-expanded="false" aria-label="' . esc_attr( 'Untermenü ' . wp_strip_all_tags( $item->title ) ) . '">' . afk_ns_icon( 'chevron', 16 ) . '</button>';
+	}
+	return $out;
+}
+add_filter( 'walker_nav_menu_start_el', 'afk_ns_untermenue_knopf', 10, 4 );

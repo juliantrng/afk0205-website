@@ -26,6 +26,34 @@
 		});
 	}
 
+	// Untermenüs im Hauptmenü
+	function subZu(ausser) {
+		document.querySelectorAll('.nav__list .is-sub-open').forEach(function (li) {
+			if (li === ausser) { return; }
+			li.classList.remove('is-sub-open');
+			var b = li.querySelector(':scope > .sub-toggle');
+			if (b) { b.setAttribute('aria-expanded', 'false'); }
+		});
+	}
+	document.querySelectorAll('.nav__list .sub-toggle').forEach(function (btn) {
+		btn.addEventListener('click', function (e) {
+			e.stopPropagation();
+			var li = btn.parentElement;
+			subZu(li);
+			var offen = li.classList.toggle('is-sub-open');
+			btn.setAttribute('aria-expanded', offen ? 'true' : 'false');
+		});
+	});
+	document.addEventListener('click', function (e) {
+		if (!e.target.closest('.nav__list .menu-item-has-children')) { subZu(null); }
+	});
+	document.addEventListener('keydown', function (e) {
+		if (e.key === 'Escape') {
+			var offen = document.querySelector('.nav__list .is-sub-open');
+			if (offen) { subZu(null); var b = offen.querySelector(':scope > .sub-toggle'); if (b) { b.focus(); } }
+		}
+	});
+
 	// Feuerwehr-Wechsler: aktive Wehr in den sichtbaren Bereich schieben (ohne die Seite zu scrollen)
 	var ffAktiv = document.querySelector('.ff-switch__inner .chip.is-active');
 	if (ffAktiv) {

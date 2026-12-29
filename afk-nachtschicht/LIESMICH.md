@@ -16,6 +16,11 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.5.0
+
+- Hauptmenü mit Untermenüs (eine Ebene): am PC Aufklapper beim Darüberfahren/Antippen bzw. über den Pfeil-Knopf, am Handy aufklappbare Abschnitte. Esc und Klick daneben schließen.
+- Fußzeile: Links größer, weiß und unterstrichen.
+
 ## Neu in 1.4.11
 
 - Feuerwehr-Profil ohne Block „Letzte Alarmierungen“ (bleiben auf Startseite und Seite Alarmierungen).
