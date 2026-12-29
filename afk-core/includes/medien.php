@@ -110,10 +110,11 @@ function afk_medien_verlinkt() {
  * Ein Anhang: nicht mehr benötigte Größen finden und – wenn $loeschen – entfernen.
  *
  * @param int  $id       Anhang.
- * @param bool $loeschen Wirklich löschen.
+ * @param bool $loeschen  Wirklich löschen.
+ * @param bool $originale Unskalierte Originale neben „-scaled“-Fassungen löschen.
  * @return array{dateien:int,bytes:int,original:int,original_bytes:int}
  */
-function afk_medien_anhang( $id, $loeschen ) {
+function afk_medien_anhang( $id, $loeschen, $originale = false ) {
 	$erg  = array( 'dateien' => 0, 'bytes' => 0, 'original' => 0, 'original_bytes' => 0 );
 	$meta = wp_get_attachment_metadata( $id );
 	if ( empty( $meta['file'] ) ) {
@@ -122,10 +123,19 @@ function afk_medien_anhang( $id, $loeschen ) {
 	$basis = trailingslashit( wp_get_upload_dir()['basedir'] );
 	$ordner = trailingslashit( dirname( $basis . $meta['file'] ) );
 
-	// Unskaliertes Original neben der „-scaled“-Fassung nur zählen, nie automatisch löschen.
+	// Unskaliertes Original neben der „-scaled“-Fassung: nur auf ausdrücklichen Wunsch löschen,
+	// und nie, wenn es irgendwo direkt verlinkt ist.
 	if ( ! empty( $meta['original_image'] ) && file_exists( $ordner . $meta['original_image'] ) ) {
-		$erg['original']       = 1;
-		$erg['original_bytes'] = (int) filesize( $ordner . $meta['original_image'] );
+		$orig_verlinkt = isset( afk_medien_verlinkt()[ $meta['original_image'] ] );
+		if ( ! $orig_verlinkt ) {
+			$erg['original']       = 1;
+			$erg['original_bytes'] = (int) filesize( $ordner . $meta['original_image'] );
+			if ( $originale ) {
+				wp_delete_file( $ordner . $meta['original_image'] );
+				unset( $meta['original_image'] );
+				wp_update_attachment_metadata( $id, $meta );
+			}
+		}
 	}
 	if ( empty( $meta['sizes'] ) || ! is_array( $meta['sizes'] ) ) {
 		return $erg;
@@ -184,7 +194,8 @@ function afk_medien_ajax() {
 		wp_send_json_error( 'Keine Berechtigung.', 403 );
 	}
 	check_ajax_referer( 'afk_medien', 'nonce' );
-	$loeschen = ! empty( $_POST['loeschen'] );
+	$loeschen  = ! empty( $_POST['loeschen'] );
+	$originale = ! empty( $_POST['originale'] );
 	$ab       = isset( $_POST['ab'] ) ? (int) $_POST['ab'] : 0;
 	$anzahl   = 60;
 
@@ -198,7 +209,7 @@ function afk_medien_ajax() {
 	);
 	$summe = array( 'dateien' => 0, 'bytes' => 0, 'original' => 0, 'original_bytes' => 0 );
 	foreach ( $ids as $id ) {
-		$e = afk_medien_anhang( (int) $id, $loeschen );
+		$e = afk_medien_anhang( (int) $id, $loeschen, $originale );
 		foreach ( $summe as $k => $v ) {
 			$summe[ $k ] = $v + $e[ $k ];
 		}
@@ -235,6 +246,7 @@ function afk_medien_seite() {
 		<p>
 			<button class="button" id="afk-m-pruefen">Prüfen (löscht nichts)</button>
 			<button class="button button-primary" id="afk-m-loeschen" disabled>Alte Größen löschen</button>
+			<button class="button" id="afk-m-originale" disabled>Unskalierte Originale löschen</button>
 		</p>
 		<div id="afk-m-stand" aria-live="polite"></div>
 	</div>
@@ -242,15 +254,16 @@ function afk_medien_seite() {
 	( function () {
 		const n = <?php echo wp_json_encode( wp_create_nonce( 'afk_medien' ) ); ?>;
 		const stand = document.getElementById( 'afk-m-stand' );
-		const bP = document.getElementById( 'afk-m-pruefen' ), bL = document.getElementById( 'afk-m-loeschen' );
+		const bP = document.getElementById( 'afk-m-pruefen' ), bL = document.getElementById( 'afk-m-loeschen' ), bO = document.getElementById( 'afk-m-originale' );
 		const mb = b => ( b / 1048576 ).toLocaleString( 'de-AT', { maximumFractionDigits: 0 } ) + ' MB';
-		async function lauf( loeschen ) {
-			bP.disabled = bL.disabled = true;
+		async function lauf( loeschen, originale ) {
+			bP.disabled = bL.disabled = bO.disabled = true;
 			let ab = 0, bilder = 0; const s = { dateien: 0, bytes: 0, original: 0, original_bytes: 0 };
 			do {
 				const fd = new FormData();
 				fd.append( 'action', 'afk_medien' ); fd.append( 'nonce', n ); fd.append( 'ab', ab );
 				if ( loeschen ) fd.append( 'loeschen', '1' );
+				if ( originale ) fd.append( 'originale', '1' );
 				const r = await ( await fetch( ajaxurl, { method: 'POST', body: fd, credentials: 'same-origin' } ) ).json();
 				if ( ! r.success ) { stand.textContent = 'Fehler: ' + ( r.data || 'unbekannt' ); return; }
 				for ( const k in s ) s[ k ] += r.data.summe[ k ];
@@ -259,11 +272,12 @@ function afk_medien_seite() {
 			} while ( ab );
 			stand.innerHTML = '<p><strong>' + bilder + ' Bilder ' + ( loeschen ? 'aufgeräumt' : 'geprüft' ) + '.</strong></p>' +
 				'<p>Nicht mehr benötigte Bildgrößen: <strong>' + s.dateien + ' Dateien, ' + mb( s.bytes ) + '</strong>' + ( loeschen ? ' gelöscht.' : '.' ) + '</p>' +
-				'<p>Unskalierte Originale neben „-scaled“-Fassungen (werden nicht angezeigt, hier nicht gelöscht): ' + s.original + ' Dateien, ' + mb( s.original_bytes ) + '.</p>';
-			bP.disabled = false; bL.disabled = loeschen || ! s.dateien;
+				'<p>Unskalierte Originale neben „-scaled“-Fassungen (werden auf der Website nicht angezeigt): ' + s.original + ' Dateien, ' + mb( s.original_bytes ) + ( originale ? ' gelöscht.' : '.' ) + '</p>';
+			bP.disabled = false; bL.disabled = loeschen || ! s.dateien; bO.disabled = originale || ! s.original;
 		}
-		bP.addEventListener( 'click', () => lauf( false ) );
-		bL.addEventListener( 'click', () => { if ( confirm( 'Alte Bildgrößen endgültig löschen?' ) ) lauf( true ); } );
+		bP.addEventListener( 'click', () => lauf( false, false ) );
+		bL.addEventListener( 'click', () => { if ( confirm( 'Alte Bildgrößen endgültig löschen?' ) ) lauf( true, false ); } );
+		bO.addEventListener( 'click', () => { if ( confirm( 'Unskalierte Originale endgültig löschen? Die volle Auflösung ist danach nur noch dort vorhanden, wo die Fotos zusätzlich gespeichert sind.' ) ) lauf( false, true ); } );
 	} )();
 	</script>
 	<?php

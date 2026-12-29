@@ -6,6 +6,10 @@ Hinweisband, holt die KLFV-Alarmierungen und kümmert sich um den Datenschutz be
 eingebetteten Inhalten. Zusammen mit dem Theme **AFK Nachtschicht** gedacht, funktioniert über
 Shortcodes aber auch mit anderen Themes.
 
+## Neu in 0.14.1
+
+- Medien aufräumen: eigener Knopf zum Löschen der unskalierten Originale neben „-scaled“-Bildern (direkt verlinkte bleiben).
+
 ## Neu in 0.14.0
 
 - Medien: neue Uploads ohne 2048-px-Größe, verkleinerte Fassungen mit Qualität 78 und – wenn der Server es kann – als WebP (Filter `afk_medien_webp` zum Abschalten).
