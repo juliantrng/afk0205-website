@@ -75,10 +75,10 @@ $afk_tg   = get_theme_mod( 'afk_telegram', '' );
 			<?php endif; ?>
 		</nav>
 	</div>
-	<div class="wrap site-footer__unten">
+	<div class="wrap"><div class="site-footer__unten">
 		<p class="site-footer__copy">© <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?></p>
 		<p class="site-footer__copy site-footer__notruf">Notruf Feuerwehr <a href="tel:122">122</a> · Euronotruf <a href="tel:112">112</a></p>
-	</div>
+	</div></div>
 </footer>
 
 <?php wp_footer(); ?>

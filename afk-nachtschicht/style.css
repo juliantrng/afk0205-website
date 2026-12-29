@@ -3,7 +3,7 @@ Theme Name:   AFK Nachtschicht
 Theme URI:    https://www.afk-millstatt-radenthein.at/
 Author:       AFK Millstatt – Radenthein, Öffentlichkeitsarbeit
 Description:  Dunkles Theme für das Abschnittsfeuerwehrkommando Millstatt – Radenthein. Arbeitet mit dem Plugin „AFK Core“ zusammen (Feuerwehren, Aufmacher, Hinweisband, Alarmierungen, Sicherheitstipps). Schriften lokal eingebunden, keine externen Dienste.
-Version:      1.10.4
+Version:      1.10.5
 Requires at least: 6.3
 Requires PHP: 7.4
 License:      GPL-2.0-or-later
@@ -909,6 +909,7 @@ img.bild--ganz { object-fit: contain !important; }
 .site-footer__kontakt-label { font-size: 12px; font-weight: 700; letter-spacing: var(--label-track); text-transform: uppercase; color: #9AA0A8; }
 .site-footer__kontakt-mail { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
 .site-footer__social { margin-top: 16px; }
+.site-footer__social a { gap: 6px; }
 .site-footer__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 40px; align-content: start; }
 .site-footer__h { margin: 0 0 16px; padding-bottom: 12px; border-bottom: 1px solid #24272B; }
 .footer-nav { gap: 2px; font-size: 16px; }
