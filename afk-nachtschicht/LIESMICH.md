@@ -16,6 +16,10 @@ eingebunden – keine Verbindung zu Google.
 
 Das bisherige Theme (Hestia) bleibt installiert – zurückschalten geht jederzeit unter Design → Themes.
 
+## Neu in 1.4.11
+
+- Feuerwehr-Profil ohne Block „Letzte Alarmierungen“ (bleiben auf Startseite und Seite Alarmierungen).
+
 ## Neu in 1.4.10
 
 - Kartenlinks bei Terminen und Rüsthäusern öffnen Google Maps (nur Link, keine Einbettung).

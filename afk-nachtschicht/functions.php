@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'AFK_NS_VERSION', '1.4.10' );
+define( 'AFK_NS_VERSION', '1.4.11' );
 define( 'AFK_NS_DIR', get_template_directory() );
 define( 'AFK_NS_URL', get_template_directory_uri() );
 

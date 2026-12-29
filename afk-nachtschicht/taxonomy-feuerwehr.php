@@ -149,26 +149,7 @@ if ( $afk_te ) :
 	</section>
 <?php endif; ?>
 
-<?php
-$afk_alarme = afk_ns_alarme( 5, $afk_ist_wehr ? (int) $afk_term->term_id : 0 );
-if ( $afk_alarme && $afk_ist_wehr ) :
-	?>
-	<section class="section section--tight-bottom" aria-labelledby="afk-alarm-h">
-		<div class="wrap">
-			<div class="section-head">
-				<h2 class="section-title section-title--sm" id="afk-alarm-h">Letzte Alarmierungen</h2>
-				<?php $afk_al_url = afk_ns_seite_mit_vorlage( 'page-alarmierungen.php' ); ?>
-				<?php if ( $afk_al_url ) : ?><a class="more-link" href="<?php echo esc_url( add_query_arg( 'ff', $afk_term->slug, $afk_al_url ) ); ?>">Alle anzeigen →</a><?php endif; ?>
-			</div>
-			<ul class="list">
-				<?php foreach ( $afk_alarme as $a ) { afk_ns_alarm_zeile( $a ); } ?>
-			</ul>
-			<?php afk_ns_alarm_quelle(); ?>
-		</div>
-	</section>
-<?php endif; ?>
-
-<section class="section<?php echo ( $afk_alarme && $afk_ist_wehr ) ? ' section--tight-top' : ''; ?>" id="berichte" aria-labelledby="afk-ber-h">
+<section class="section" id="berichte" aria-labelledby="afk-ber-h">
 	<div class="wrap">
 		<div class="section-head">
 			<div>
